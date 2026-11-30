@@ -501,7 +501,7 @@ const handlerSubmit = async (formEl, button, htmlButton) => {
     } else {
       handlerHideBSModal("modalSubmit");
       await isSuccess(dataResult.success);
-      tableData.ajax.reload();
+      tableData.ajax.reload(null, false);
     }
   } catch (err) {
     await isError(err.message);
@@ -557,6 +557,31 @@ const handlerEdit = async (surchargeid) => {
   }
 };
 
+const autoResizeRowsCols = (
+  el,
+  { minRows = 2, maxRows = 20, minCols = 30, maxCols = 100 } = {},
+) => {
+  if (!el || el.tagName !== "TEXTAREA") return;
+
+  const text = el.value ?? "";
+  const lines = text.split("\n");
+
+  const longestLineLength = lines.reduce(
+    (maxLen, line) => Math.max(maxLen, line.length),
+    0,
+  );
+  const cols = Math.min(maxCols, Math.max(minCols, longestLineLength + 2));
+
+  const wrappedRows = lines.reduce((totalRows, line) => {
+    const lineWidth = Math.max(1, line.length);
+    return totalRows + Math.max(1, Math.ceil(lineWidth / cols));
+  }, 0);
+  const rows = Math.min(maxRows, Math.max(minRows, wrappedRows));
+
+  el.cols = cols;
+  el.rows = rows;
+};
+
 const handlerSetElementValues = (itemData) => {
   const mapping = {
     id: "Id",
@@ -570,6 +595,8 @@ const handlerSetElementValues = (itemData) => {
     des: "Description",
     active: "Active",
   };
+
+  const resizableFields = new Set(["formula", "charge"]);
 
   Object.entries(mapping).forEach(([id, key]) => {
     const el = document.getElementById(id);
@@ -589,6 +616,15 @@ const handlerSetElementValues = (itemData) => {
     if (id === "active" && value === "False") value = 0;
 
     el.value = value ?? "";
+
+    if (resizableFields.has(id)) {
+      autoResizeRowsCols(el);
+
+      if (!el.dataset.rowsColsBound) {
+        el.addEventListener("input", () => autoResizeRowsCols(el));
+        el.dataset.rowsColsBound = "true";
+      }
+    }
   });
 };
 
@@ -627,7 +663,7 @@ const handlerCopy = async (id) => {
       await isError(data.error.message.toUpperCase());
     } else {
       await isSuccess(data.success);
-      tableData.ajax.reload();
+      tableData.ajax.reload(null, false);
     }
   } catch (error) {
     console.error("handlerCopy error:", error);
@@ -670,7 +706,7 @@ const handlerDelete = async (id) => {
       await isError(data.error.message.toUpperCase());
     } else {
       await isSuccess(data.success);
-      tableData.ajax.reload();
+      tableData.ajax.reload(null, false);
     }
   } catch (error) {
     console.error("handlerDelete error:", error);
@@ -713,7 +749,7 @@ const handlerSwitch = async (id, active) => {
       await isError(data.error.message.toUpperCase());
     } else {
       await isSuccess(data.success);
-      tableData.ajax.reload();
+      tableData.ajax.reload(null, false);
     }
   } catch (error) {
     console.error("handlerSwitch error:", error);
@@ -723,15 +759,18 @@ const handlerSwitch = async (id, active) => {
 
 // --------------------------------------------------||Binding Functions ||-------------------------------------------
 let tableData;
-const bindSurcharges = (designid, blindid, params) => {
-  if (tableData) {
-    tableData.destroy();
-  }
+let currentSurchargeParams = { designid: "", blindid: "" };
 
-  const paramData = {
+const bindSurcharges = (designid, blindid, params) => {
+  currentSurchargeParams = {
     designid: designid,
     blindid: blindid,
   };
+
+  if ($.fn.DataTable.isDataTable(params)) {
+    tableData.ajax.reload(null, false);
+    return;
+  }
 
   tableData = $(params).DataTable({
     processing: true,
@@ -759,7 +798,7 @@ const bindSurcharges = (designid, blindid, params) => {
       data: function (d) {
         return JSON.stringify({
           params: {
-            ...paramData,
+            ...currentSurchargeParams,
             draw: d.draw,
             start: d.start,
             length: d.length,
@@ -782,7 +821,6 @@ const bindSurcharges = (designid, blindid, params) => {
         isError(msg);
       },
     },
-
     columns: [
       {
         data: "No",
@@ -813,7 +851,6 @@ const bindSurcharges = (designid, blindid, params) => {
         data: "Charge",
         width: "10%",
         render: function (data, type, row) {
-          // Pastikan data tidak null atau undefined sebelum di-cek
           if (data && data.length > 20) {
             return data.substring(0, 20) + "...";
           }
