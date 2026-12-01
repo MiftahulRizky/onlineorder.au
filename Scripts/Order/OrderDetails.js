@@ -376,7 +376,6 @@ Object.values(spanEl).forEach((el) => {
 
       if (id === "spanProductionDate") {
         const raw = e.currentTarget.dataset.date;
-        // console.log(raw);
         if (!raw) return;
 
         if (["Customer"].includes(ROLENAME)) return;
@@ -394,8 +393,6 @@ Object.values(spanEl).forEach((el) => {
         }
 
         const formatted = `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
-
-        console.log(formatted);
 
         elModal.modalProductionDate.querySelector("#productiondate").value =
           formatted;
@@ -981,8 +978,6 @@ const bindProduction = async (designname) => {
         .querySelector("#divProduction")
         .classList.remove("d-none");
     }
-
-    console.log(data);
   } catch (error) {
     const msg = `bindProduction: ${error.message}`;
     catchMessage(msg);
@@ -1011,7 +1006,6 @@ const bindPricingItem = async (id) => {
     }
 
     const dt = data.price;
-    console.log(dt);
 
     let html = `
       <table class="table table-bordered table-vcenter" width="100%">
@@ -1077,10 +1071,14 @@ const handlerHeaderInfo = (item) => {
     setText(spanEl.note, item.OrderNote);
     setText(spanEl.statusNote, item.StatusDescription);
     setText(spanEl.internalNote, item.InternalNote);
+
     let status = item.Status;
     status += `<br><span class="text-secondary">${item.StatusAdditional}</span>`;
     setText(spanEl.statusOrder, status);
-    setText(spanEl.delivery, item.Delivery);
+
+    let delivery = item.Delivery;
+    delivery += `<br><span class="text-secondary">${item.OrderAddress}</span>`;
+    setText(spanEl.delivery, delivery);
 
     setText(spanEl.createdBy, item.CreatedByName);
     spanEl.createdDate.textContent = formatDate(item.CreatedDate);
@@ -2397,8 +2395,6 @@ const submitOverrideDisc = async (button) => {
 
     const data = await response.json();
     const res = data.d || data;
-
-    console.log(res);
 
     if (res.error) {
       throw new Error(res.message);

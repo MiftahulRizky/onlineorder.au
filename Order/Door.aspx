@@ -17,7 +17,7 @@
     <div class="page-body">
         <div class="container-xl" id="pageContent">
             <div class="row mb-3">
-                <div class="col-lg-7 col-md-7 col-sm-7">
+                <div class="col-lg-8 col-md-8 col-sm-8">
                     <div class="card">
                         <div class="card-body">
                             <div class="row">
@@ -42,7 +42,7 @@
 
             <div class="row mb-3">
 
-                <div class="col-7 col-lg-7 col-md-12">
+                <div class="col-8 col-lg-8 col-md-12">
                     <div class="card">
                         <form action="javascript:void(0)" method="post" id="formSubmit">
                             <div class="card-header">
@@ -370,7 +370,7 @@
                     </div>
                 </div>
 
-                <div class="col-lg-5 col-md-12 col-sm-12">
+                <div class="col-lg-4 col-md-12 col-sm-12">
                     <div class="card">
                         <div class="card-header">
                             <h3 class="card-title">Notes</h3>

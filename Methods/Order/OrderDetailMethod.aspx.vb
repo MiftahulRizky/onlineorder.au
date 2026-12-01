@@ -238,6 +238,7 @@ Partial Class Methods_Order_OrderDetailMethod
                     h.StatusAdditional,
                     h.InternalNote,
                     h.Delivery,
+                    h.OrderAddress,
                     h.CustomerDisc,
                     h.SubmittedDate,
                     h.JobDate,
@@ -264,7 +265,7 @@ Partial Class Methods_Order_OrderDetailMethod
                     h.OrderNote, h.Status,
                     h.StatusDescription,
                     h.StatusAdditional,
-                    h.InternalNote, h.Delivery, h.CustomerDisc,
+                    h.InternalNote, h.Delivery, h.OrderAddress, h.CustomerDisc,
                     h.SubmittedDate, h.JobDate, h.CompletedDate, h.CanceledDate
             </sql>.Value
 
@@ -306,6 +307,7 @@ Partial Class Methods_Order_OrderDetailMethod
                                 .StatusAdditional = reader("StatusAdditional").ToString(),
                                 .InternalNote = reader("InternalNote").ToString(),
                                 .Delivery = reader("Delivery").ToString(),
+                                .OrderAddress = reader("OrderAddress").ToString(),
                                 .SubmittedDate = reader("SubmittedDate").ToString(),
                                 .CustomerDisc = reader("CustomerDisc").ToString(),
                                 .JobDate = reader("JobDate").ToString(),

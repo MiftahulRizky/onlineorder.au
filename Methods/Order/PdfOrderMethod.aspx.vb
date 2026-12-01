@@ -415,6 +415,7 @@ Partial Class Methods_Order_PdfOrderMethod
         Dim orderNo As String = headerData.Tables(0).Rows(0).Item("OrderNo").ToString()
         Dim orderCust As String = headerData.Tables(0).Rows(0).Item("OrderCust").ToString()
         Dim delivery As String = headerData.Tables(0).Rows(0).Item("Delivery").ToString()
+        Dim Address As String = headerData.Tables(0).Rows(0).Item("Address").ToString()
         Dim createdBy As String = headerData.Tables(0).Rows(0).Item("UserName").ToString()
         Dim note As String = headerData.Tables(0).Rows(0).Item("Note").ToString()
         Dim createdDate As String = Convert.ToDateTime(headerData.Tables(0).Rows(0).Item("CreatedDate")).ToString("dd MMM yyyy")
@@ -478,6 +479,14 @@ Partial Class Methods_Order_PdfOrderMethod
         result += "<td style='width:10px;font-size:small;'>:</td>"
         result += "<td style='font-size:small;'>" & delivery & tdEnd
         result += trEnd
+
+        If Not String.IsNullOrEmpty(Address) Then
+            result += trStart
+            result += "<td style='width:170px;font-size:small;'>Delivery Address</td>"
+            result += "<td style='width:10px;font-size:small;'>:</td>"
+            result += "<td style='font-size:small;'>" & Address & tdEnd
+            result += trEnd
+        End If
 
         result += trStart
         result += "<td style='width:170px;font-size:small;'>Created</td>"
@@ -2324,7 +2333,8 @@ Partial Class Methods_Order_PdfOrderMethod
         Try
             Dim thisData As DataSet = publicCfg.GetListData("SELECT * FROM view_details WHERE HeaderId='" + HeaderId + "' AND DesignName='Door' AND Active=1 ORDER BY Id, BlindNo ASC")
             If Not thisData.Tables(0).Rows.Count = 0 Then
-                Dim tdNotes As String = "<td colspan='20' style='margin-left:50px;word-wrap:break-word;height:auto;font-size:8px;border:1px solid black;border-collapse:collapse;padding-top:10px;padding-bottom:10px;'>"
+                Dim tdExtras As String = "<td colspan='21' style='margin-left:50px;word-wrap:break-word;height:auto;font-size:8px;border:1px solid black;border-collapse:collapse;padding-top:10px;padding-bottom:10px;'>"
+                Dim tdNotes As String = "<td colspan='21' style='margin-left:50px;word-wrap:break-word;height:auto;font-size:8px;border:1px solid black;border-collapse:collapse;padding-top:10px;padding-bottom:10px;'>"
                 result += spanStart & "DOOR" & spanEnd
                 result += tableStart
                 result += trStart
@@ -2344,7 +2354,7 @@ Partial Class Methods_Order_PdfOrderMethod
                 result += thStartRowSpan2 & "Bug Seals" & thEnd       
                 result += thStartRowSpan2 & "Closer" & thEnd     
                 result += thStartColSpan2 & "Pet Door" & thEnd    
-                result += thStartRowSpan2 & "Extras" & thEnd    
+                ' result += thStartRowSpan2 & "Extras" & thEnd    
                 result += trEnd
 
                 result += trStart
@@ -2410,34 +2420,60 @@ Partial Class Methods_Order_PdfOrderMethod
                     If Not String.IsNullOrEmpty(AdditionalMotorRaw) Then
                         Try
                             Dim serializer As New JavaScriptSerializer()
-                            
-                            Dim rows As List(Of Dictionary(Of String, Object)) = serializer.Deserialize(Of List(Of Dictionary(Of String, Object)))(AdditionalMotorRaw)
-                            
+                            Dim rows As List(Of Dictionary(Of String, Object)) =
+                                serializer.Deserialize(Of List(Of Dictionary(Of String, Object)))(AdditionalMotorRaw)
+
                             Dim lines As New List(Of String)()
-                            
-                            For Each item As Dictionary(Of String, Object) In rows
-                                Dim name As String = item("name").ToString()
-                                Dim unit As String = item("unit").ToString()
-                                Dim value As String = item("value").ToString()
-                                
-                                Dim formattedLine As String = ""
-                                
-                                If unit.Equals("Qty", StringComparison.OrdinalIgnoreCase) Then
-                                    formattedLine = name & " - " & value & "Pcs/Qty"
-                                Else
-                                    formattedLine = name & " - " & value & unit
-                                End If
-                                
-                                lines.Add(formattedLine)
-                            Next
-                            
+
+                            If rows IsNot Nothing Then
+                                For Each item As Dictionary(Of String, Object) In rows
+                                    Dim name As String = GetDictValue(item, "name")
+                                    Dim unit As String = GetDictValue(item, "unit")
+                                    Dim value As String = GetDictValue(item, "value")
+                                    Dim drop2 As String = GetDictValue(item, "drop2")
+                                    Dim rightVal As String = GetDictValue(item, "right")
+                                    Dim topWidth As String = GetDictValue(item, "topWidth")
+                                    Dim position As String = GetDictValue(item, "position")
+
+                                    Dim formattedLine As String = ""
+
+                                    If name.Equals("Bead Stop", StringComparison.OrdinalIgnoreCase) Then
+                                        ' value = Drop 1, drop2 = Drop 2, topWidth = Top Width
+                                        formattedLine = String.Format(
+                                            "{0} - Drop 1: {1}{2}, Drop 2: {3}{2}, Top Width: {4}{2}",
+                                            name, value, unit, drop2, topWidth
+                                        )
+                                    ElseIf name.IndexOf("Jamb Adaptor", StringComparison.OrdinalIgnoreCase) >= 0 Then
+                                        ' value = Left, rightVal = Right, topWidth = Top Width
+                                        formattedLine = String.Format(
+                                            "{0} - Left: {1}{2}, Right: {3}{2}, Top Width: {4}{2}",
+                                            name, value, unit, rightVal, topWidth
+                                        )
+                                    ElseIf name.IndexOf("Doggie Door", StringComparison.OrdinalIgnoreCase) >= 0 Then
+                                        Dim qtyText As String = If(unit.Equals("Qty", StringComparison.OrdinalIgnoreCase), value & "Pcs/Qty", value & unit)
+                                        If Not String.IsNullOrEmpty(position) Then
+                                            formattedLine = String.Format("{0} - {1} ({2})", name, qtyText, position)
+                                        Else
+                                            formattedLine = String.Format("{0} - {1}", name, qtyText)
+                                        End If
+                                    Else
+                                        If unit.Equals("Qty", StringComparison.OrdinalIgnoreCase) Then
+                                            formattedLine = name & " - " & value & "Pcs/Qty"
+                                        Else
+                                            formattedLine = name & " - " & value & unit
+                                        End If
+                                    End If
+
+                                    lines.Add(formattedLine)
+                                Next
+                            End If
+
                             AdditionalMotor = String.Join("<br />", lines)
-                            
                         Catch ex As Exception
                             AdditionalMotor = "Error Parsing Data"
                         End Try
                     Else
-                        AdditionalMotor = "-"
+                        AdditionalMotor = ""
                     End If
 
                     result += trStart
@@ -2462,9 +2498,16 @@ Partial Class Methods_Order_PdfOrderMethod
                     result += tdStart & thisData.Tables(0).Rows(i).Item("ChildSafe").ToString() & tdEnd
                     result += tdStart & thisData.Tables(0).Rows(i).Item("TrackType").ToString() & tdEnd
                     result += tdStart & TrackColour & tdEnd
-                    result += tdStart & AdditionalMotor & tdEnd
+                    ' result += tdStart & AdditionalMotor & tdEnd
                     result += trEnd
 
+                    If Not String.IsNullOrEmpty(AdditionalMotor) Then
+                        result += trStart
+                        result += tdExtras
+                        result += String.Format("<b>Extras :</b><br />{0}", AdditionalMotor)
+                        result += tdEnd
+                        result += trEnd
+                    End If
                     If Not thisData.Tables(0).Rows(i).Item("Notes").ToString() = "" Then
                         result += trStart
                         result += tdNotes
@@ -2627,6 +2670,13 @@ Partial Class Methods_Order_PdfOrderMethod
             result = "WINDOW ERROR CREATE PDF"
         End Try
         Return result
+    End Function
+
+    Private Shared Function GetDictValue(ByVal dict As Dictionary(Of String, Object), ByVal key As String) As String
+        If dict IsNot Nothing AndAlso dict.ContainsKey(key) AndAlso dict(key) IsNot Nothing Then
+            Return dict(key).ToString().Trim()
+        End If
+        Return String.Empty
     End Function
 
 

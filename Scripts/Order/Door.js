@@ -2089,14 +2089,14 @@ const renderDynamic = ({ containerId, state, getState, setState }) => {
     row.dataset.uid = item.uid;
 
     row.innerHTML = `
-      <div class="col-7">
+      <div class="col-6">
         <input type="text"
                class="form-control"
                value="${item.name}"
                readonly />
       </div>
 
-      <div class="col-5">
+      <div class="col-6">
         <div class="input-group">
           <input type="number"
                  class="form-control dynamic-value"
