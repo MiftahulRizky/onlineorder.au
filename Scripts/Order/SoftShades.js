@@ -272,15 +272,16 @@ const bindStack = () => {
 };
 
 const bindTrackType = () => {
-  let list = [];
-  list.push("Shade");
+  let list = ["Shade", "Javaline (H)"];
   generateOption("tracktype", list);
 };
 
 const bindTrackColour = (type) => {
   if (!type) return;
-  let list = [];
-  list.push("Birch", "Black", "White");
+  let list = ["Birch", "Black", "White"];
+  if (type === "Javaline (H)") {
+    list.push("Silver");
+  }
   generateOption("trackcolour", list);
 };
 
