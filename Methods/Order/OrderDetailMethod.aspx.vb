@@ -3311,19 +3311,27 @@ Partial Class Methods_Order_OrderDetailMethod
                             Dim ThisPOA As String = ""
                             If Poa > 0 Then ThisPOA = Poa.ToString("C", New CultureInfo("en-US"))
 
-                            '#Find Final Cost
-                            Dim FinalCost As Decimal = 0.00
-                            Dim DiscountInPercent As Decimal = 0.00
-                            IF Cost > 0 Then 
-                                FinalCost = (Cost - Discount) * Qty
-                                DiscountInPercent = (Discount / Cost) * 100
+                            Dim FinalCost As Decimal = 0D
+                            Dim DiscountInPercent As Decimal = 0D
+                            Dim priceAfterFirstDiscount As Decimal = 0D
+
+                            If Cost > 0D Then
+                                priceAfterFirstDiscount = Cost - Discount
+                                FinalCost = priceAfterFirstDiscount * Qty
+                                If Discount > 0D Then
+                                    DiscountInPercent = (Discount / Cost) * 100D
+                                End If
                             End If
 
-                            Dim FinalCostB As Decimal = 0
-                            Dim DiscountInPercentB As Decimal = 0
-                            If DiscountB > 0 Then
-                                FinalCostB = (FinalCost - DiscountB) * Qty
-                                DiscountInPercentB = (DiscountB / FinalCost) * 100
+                            Dim FinalCostB As Decimal = 0D
+                            Dim DiscountInPercentB As Decimal = 0D
+
+                            If DiscountB > 0D Then
+                                FinalCostB = FinalCost - (DiscountB * Qty)
+                                ' Gunakan harga per-1-Qty setelah diskon pertama (bukan FinalCost yang sudah dikali Qty)
+                                If priceAfterFirstDiscount > 0D Then
+                                    DiscountInPercentB = (DiscountB / priceAfterFirstDiscount) * 100D
+                                End If
                             End If
 
                             Dim ThisFinalCost As String = FinalCost.ToString("C", New CultureInfo("en-US"))

@@ -4,6 +4,7 @@ Imports System.IO
 Imports System.Net
 Imports System.Net.Mail
 Imports System.Security.Cryptography
+Imports System.Globalization
 
 Public Class PublicConfig
 
@@ -928,371 +929,798 @@ Public Class PublicConfig
         Return result
     End Function
 
-    Public Function HitungCustomDiscount(headerId As String, itemId As String, matrix As Decimal, type As String) As Decimal
-        Dim result As Decimal = 0.00
-        Dim createdDate As String = GetItemData("SELECT CreatedDate FROM OrderHeaders WHERE Id= '" + headerId + "'")
-        Dim thisData As DataSet = GetListData("SELECT * FROM view_details WHERE Id='" + itemId + "' AND Active=1 ORDER BY Id ASC")
+    ' Public Function HitungCustomDiscount(headerId As String, itemId As String, matrix As Decimal, type As String) As Decimal
+    '     Dim result As Decimal = 0.00
+    '     Dim createdDate As String = GetItemData("SELECT CreatedDate FROM OrderHeaders WHERE Id= '" + headerId + "'")
+    '     Dim thisData As DataSet = GetListData("SELECT * FROM view_details WHERE Id='" + itemId + "' AND Active=1 ORDER BY Id ASC")
 
-        If thisData.Tables(0).Rows.Count > 0 Then
-            Dim qty As String = thisData.Tables(0).Rows(0).Item("Qty").ToString()
-            Dim designId As String = thisData.Tables(0).Rows(0).Item("DesignId").ToString()
-            Dim blindId As String = thisData.Tables(0).Rows(0).Item("BlindId").ToString()
-            Dim blindNo As String = thisData.Tables(0).Rows(0).Item("BlindNo").ToString()
+    '     If thisData.Tables(0).Rows.Count > 0 Then
+    '         Dim qty As String = thisData.Tables(0).Rows(0).Item("Qty").ToString()
+    '         Dim designId As String = thisData.Tables(0).Rows(0).Item("DesignId").ToString()
+    '         Dim blindId As String = thisData.Tables(0).Rows(0).Item("BlindId").ToString()
+    '         Dim blindNo As String = thisData.Tables(0).Rows(0).Item("BlindNo").ToString()
             
-            Dim customDisData As DataSet = GetListData("SELECT * FROM CustomDiscounts WHERE DesignId='" + UCase(designId).ToString() + "' AND BlindId='" + blindId + "' AND BlindNo = '" + blindNo + "' AND Type='" + type + "' AND Active=1 ORDER BY Id ASC")
-            ' result = result + 1.00 'debug
-            If customDisData.Tables(0).Rows.Count > 0 Then
-                For i As Integer = 0 To customDisData.Tables(0).Rows.Count - 1
-                    Dim fieldName As String = customDisData.Tables(0).Rows(i).Item("FieldName").ToString()
-                    Dim formula As String = customDisData.Tables(0).Rows(i).Item("Formula").ToString()
-                    Dim chargeResult As String = customDisData.Tables(0).Rows(i).Item("Charge").ToString()
-                    Dim fromDate As String = customDisData.Tables(0).Rows(i).Item("FromDate").ToString()
-                    Dim toDate As String = customDisData.Tables(0).Rows(i).Item("ToDate").ToString()
-                    Dim cekFormula As String = GetItemData("SELECT " + fieldName + " FROM view_details WHERE Id='" + itemId + "' AND " + formula)
-                    Dim description As String = customDisData.Tables(0).Rows(i).Item("Description").ToString()
-                    ' result = result + 2.00 'debug
-                    If Not cekFormula = "" Then
+    '         Dim customDisData As DataSet = GetListData("SELECT * FROM CustomDiscounts WHERE DesignId='" + UCase(designId).ToString() + "' AND BlindId='" + blindId + "' AND BlindNo = '" + blindNo + "' AND Type='" + type + "' AND Active=1 ORDER BY Id ASC")
+    '         ' result = result + 1.00 'debug
+    '         If customDisData.Tables(0).Rows.Count > 0 Then
+    '             For i As Integer = 0 To customDisData.Tables(0).Rows.Count - 1
+    '                 Dim fieldName As String = customDisData.Tables(0).Rows(i).Item("FieldName").ToString()
+    '                 Dim formula As String = customDisData.Tables(0).Rows(i).Item("Formula").ToString()
+    '                 Dim chargeResult As String = customDisData.Tables(0).Rows(i).Item("Charge").ToString()
+    '                 Dim fromDate As String = customDisData.Tables(0).Rows(i).Item("FromDate").ToString()
+    '                 Dim toDate As String = customDisData.Tables(0).Rows(i).Item("ToDate").ToString()
+    '                 Dim cekFormula As String = GetItemData("SELECT " + fieldName + " FROM view_details WHERE Id='" + itemId + "' AND " + formula)
+    '                 Dim description As String = customDisData.Tables(0).Rows(i).Item("Description").ToString()
+    '                 ' result = result + 2.00 'debug
+    '                 If Not cekFormula = "" Then
 
-                        If String.IsNullOrEmpty(fromDate) And String.IsNullOrEmpty(toDate) Then
-                            If InStr(chargeResult, "%") > 0 Then
-                                Dim replicent As String = Replace(chargeResult, "%", "")
-                                result = matrix * (Decimal.Parse(replicent) / 100)
-                            End If
+    '                     If String.IsNullOrEmpty(fromDate) And String.IsNullOrEmpty(toDate) Then
+    '                         If InStr(chargeResult, "%") > 0 Then
+    '                             Dim replicent As String = Replace(chargeResult, "%", "")
+    '                             result = matrix * (Decimal.Parse(replicent) / 100)
+    '                         End If
 
-                            If InStr(chargeResult, "$") > 0 Then
-                                Dim replicent As String = Replace(chargeResult, "$", "")
-                                result = Decimal.Parse(replicent)
-                            End If
-                        End If
+    '                         If InStr(chargeResult, "$") > 0 Then
+    '                             Dim replicent As String = Replace(chargeResult, "$", "")
+    '                             result = Decimal.Parse(replicent)
+    '                         End If
+    '                     End If
 
-                        '# discount start only
-                        If Not String.IsNullOrEmpty(fromDate) AndAlso String.IsNullOrEmpty(toDate) Then
-                            If DateTime.Parse(createdDate) >= DateTime.Parse(fromDate) Then
-                                If InStr(chargeResult, "%") > 0 Then
-                                    Dim replicent As String = Replace(chargeResult, "%", "")
-                                    result = matrix * (Decimal.Parse(replicent) / 100)
-                                End If
+    '                     '# discount start only
+    '                     If Not String.IsNullOrEmpty(fromDate) AndAlso String.IsNullOrEmpty(toDate) Then
+    '                         If DateTime.Parse(createdDate) >= DateTime.Parse(fromDate) Then
+    '                             If InStr(chargeResult, "%") > 0 Then
+    '                                 Dim replicent As String = Replace(chargeResult, "%", "")
+    '                                 result = matrix * (Decimal.Parse(replicent) / 100)
+    '                             End If
                                 
-                                If InStr(chargeResult, "$") > 0 Then
-                                    Dim replicent As String = Replace(chargeResult, "$", "")
-                                    result = Decimal.Parse(replicent)
-                                End If
-                            End If
-                        End If
+    '                             If InStr(chargeResult, "$") > 0 Then
+    '                                 Dim replicent As String = Replace(chargeResult, "$", "")
+    '                                 result = Decimal.Parse(replicent)
+    '                             End If
+    '                         End If
+    '                     End If
 
-                        '# discount start and end
-                        If Not String.IsNullOrEmpty(fromDate) AndAlso Not String.IsNullOrEmpty(toDate) Then 
-                            If DateTime.Parse(createdDate) >= DateTime.Parse(fromDate) AndAlso DateTime.Parse(createdDate) < DateTime.Parse(toDate) Then
-                                If InStr(chargeResult, "%") > 0 Then
-                                    Dim replicent As String = Replace(chargeResult, "%", "")
-                                    result = matrix * (Decimal.Parse(replicent) / 100)
-                                End If
+    '                     '# discount start and end
+    '                     If Not String.IsNullOrEmpty(fromDate) AndAlso Not String.IsNullOrEmpty(toDate) Then 
+    '                         If DateTime.Parse(createdDate) >= DateTime.Parse(fromDate) AndAlso DateTime.Parse(createdDate) < DateTime.Parse(toDate) Then
+    '                             If InStr(chargeResult, "%") > 0 Then
+    '                                 Dim replicent As String = Replace(chargeResult, "%", "")
+    '                                 result = matrix * (Decimal.Parse(replicent) / 100)
+    '                             End If
                                 
-                                If InStr(chargeResult, "$") > 0 Then
-                                    Dim replicent As String = Replace(chargeResult, "$", "")
-                                    result = Decimal.Parse(replicent)
-                                End If
-                            End If
-                        End If
-                        ' Call PriceDetail(headerId, itemId, "Discount", qty, description, 0, 0, result)
-                    End If
-                    ' Call UpdateDiscount(itemId, qty, result)
-                Next
-            End If
+    '                             If InStr(chargeResult, "$") > 0 Then
+    '                                 Dim replicent As String = Replace(chargeResult, "$", "")
+    '                                 result = Decimal.Parse(replicent)
+    '                             End If
+    '                         End If
+    '                     End If
+    '                     ' Call PriceDetail(headerId, itemId, "Discount", qty, description, 0, 0, result)
+    '                 End If
+    '                 ' Call UpdateDiscount(itemId, qty, result)
+    '             Next
+    '         End If
+    '     End If
+    '     Return result
+    ' End Function
+
+
+    Public Function HitungCustomDiscount(headerId As String, itemId As String, matrix As Decimal, type As String) As Decimal
+        Dim result As Decimal = 0D
+
+        Dim createdDateRaw As String = GetItemData(String.Format("SELECT CreatedDate FROM OrderHeaders WHERE Id='{0}'", EscapeSql(headerId)))
+        Dim thisData As DataSet = GetListData(String.Format("SELECT * FROM view_details WHERE Id='{0}' AND Active=1 ORDER BY Id ASC", EscapeSql(itemId)))
+
+        If thisData Is Nothing OrElse thisData.Tables.Count = 0 OrElse thisData.Tables(0).Rows.Count = 0 Then
+            Return result
         End If
+
+        Dim itemRow As DataRow = thisData.Tables(0).Rows(0)
+        Dim designId As String = itemRow.Item("DesignId").ToString()
+        Dim blindId As String = itemRow.Item("BlindId").ToString()
+        Dim blindNo As String = itemRow.Item("BlindNo").ToString()
+
+        Dim customDisData As DataSet = GetListData(String.Format("SELECT * FROM CustomDiscounts WHERE DesignId='{0}' AND BlindId='{1}' AND BlindNo='{2}' AND Type='{3}' AND Active=1 ORDER BY Id ASC", EscapeSql(designId.ToUpperInvariant()), EscapeSql(blindId), EscapeSql(blindNo), EscapeSql(type)))
+
+        If customDisData Is Nothing OrElse customDisData.Tables.Count = 0 OrElse customDisData.Tables(0).Rows.Count = 0 Then
+            Return result
+        End If
+
+        Dim createdDate As DateTime
+        Dim hasCreatedDate As Boolean = DateTime.TryParse(
+            createdDateRaw, CultureInfo.InvariantCulture, DateTimeStyles.None, createdDate
+        )
+
+        For Each row As DataRow In customDisData.Tables(0).Rows
+            Dim fieldName As String = row.Item("FieldName").ToString()
+            Dim formula As String = row.Item("Formula").ToString()
+            Dim chargeResult As String = row.Item("Charge").ToString().Trim()
+            Dim fromDateRaw As String = row.Item("FromDate").ToString().Trim()
+            Dim toDateRaw As String = row.Item("ToDate").ToString().Trim()
+
+            If String.IsNullOrWhiteSpace(fieldName) OrElse String.IsNullOrWhiteSpace(formula) Then
+                Continue For
+            End If
+
+            Dim cekFormula As String = GetItemData(String.Format("SELECT {0} FROM view_details WHERE Id='{1}' AND {2}", fieldName, EscapeSql(itemId), formula))
+            If String.IsNullOrEmpty(cekFormula) Then
+                Continue For
+            End If
+
+            If Not IsDiscountDateValid(hasCreatedDate, createdDate, fromDateRaw, toDateRaw) Then
+                Continue For
+            End If
+
+            Dim discountAmount As Decimal = CalculateCharge(matrix, chargeResult)
+            ' Pertahankan perilaku menimpa per baris sesuai kode asli;
+            ' ubah menjadi `result += discountAmount` jika ingin menjumlahkan banyak aturan.
+            result = discountAmount
+        Next
+
         Return result
     End Function
 
+    Private Function IsDiscountDateValid(
+        hasCreatedDate As Boolean,
+        createdDate As DateTime,
+        fromDateRaw As String,
+        toDateRaw As String
+    ) As Boolean
+        Dim hasFrom As Boolean = Not String.IsNullOrEmpty(fromDateRaw)
+        Dim hasTo As Boolean = Not String.IsNullOrEmpty(toDateRaw)
+
+        If Not hasFrom AndAlso Not hasTo Then
+            Return True
+        End If
+
+        If Not hasCreatedDate Then
+            Return False
+        End If
+
+        Dim fromDate As DateTime
+        Dim toDate As DateTime
+
+        If hasFrom AndAlso Not hasTo Then
+            Return DateTime.TryParse(fromDateRaw, CultureInfo.InvariantCulture, DateTimeStyles.None, fromDate) AndAlso
+                createdDate >= fromDate
+        End If
+
+        If hasFrom AndAlso hasTo Then
+            Return DateTime.TryParse(fromDateRaw, CultureInfo.InvariantCulture, DateTimeStyles.None, fromDate) AndAlso
+                DateTime.TryParse(toDateRaw, CultureInfo.InvariantCulture, DateTimeStyles.None, toDate) AndAlso
+                createdDate >= fromDate AndAlso createdDate < toDate
+        End If
+
+        Return True
+    End Function
+
+    Private Function CalculateCharge(matrix As Decimal, chargeResult As String) As Decimal
+        If String.IsNullOrEmpty(chargeResult) Then
+            Return 0D
+        End If
+
+        If chargeResult.Contains("%") Then
+            Dim rawPercent As String = chargeResult.Replace("%", "").Trim()
+            Dim percentValue As Decimal
+            If Decimal.TryParse(rawPercent, NumberStyles.Any, CultureInfo.InvariantCulture, percentValue) Then
+                Return matrix * (percentValue / 100D)
+            End If
+        End If
+
+        If chargeResult.Contains("$") Then
+            Dim rawDollar As String = chargeResult.Replace("$", "").Trim()
+            Dim dollarValue As Decimal
+            If Decimal.TryParse(rawDollar, NumberStyles.Any, CultureInfo.InvariantCulture, dollarValue) Then
+                Return dollarValue
+            End If
+        End If
+
+        Return 0D
+    End Function
+
     
-    Public Sub HitungHarga(HeaderId As String, ItemId As String)
-        Dim delivery As String = GetItemData("SELECT Delivery FROM OrderHeaders WHERE Id='" + HeaderId + "'")
-        Dim storeId As String = GetItemData("SELECT StoreId FROM OrderHeaders WHERE Id= '" + HeaderId + "'")
-        Dim OrderType As String = GetItemData("SELECT OrderType FROM OrderHeaders WHERE Id= '" + HeaderId + "'")
+    ' Public Sub HitungHarga(HeaderId As String, ItemId As String)
+    '     Dim delivery As String = GetItemData("SELECT Delivery FROM OrderHeaders WHERE Id='" + HeaderId + "'")
+    '     Dim storeId As String = GetItemData("SELECT StoreId FROM OrderHeaders WHERE Id= '" + HeaderId + "'")
+    '     Dim OrderType As String = GetItemData("SELECT OrderType FROM OrderHeaders WHERE Id= '" + HeaderId + "'")
 
-        Dim thisData As DataSet = GetListData("SELECT * FROM view_details WHERE Id='" + ItemId + "' AND Active=1 ORDER BY Id ASC")
-        If Not thisData.Tables(0).Rows.Count = 0 Then
+    '     Dim thisData As DataSet = GetListData("SELECT * FROM view_details WHERE Id='" + ItemId + "' AND Active=1 ORDER BY Id ASC")
+    '     If Not thisData.Tables(0).Rows.Count = 0 Then
             
-            Dim designId As String = thisData.Tables(0).Rows(0).Item("DesignId").ToString()
-            Dim blindId As String = thisData.Tables(0).Rows(0).Item("BlindId").ToString()
-            Dim kitName As String = thisData.Tables(0).Rows(0).Item("KitName").ToString()
-            Dim designName As String = thisData.Tables(0).Rows(0).Item("DesignName").ToString()
-            Dim blindName As String = thisData.Tables(0).Rows(0).Item("BlindName").ToString()
-            Dim bracketType As String = thisData.Tables(0).Rows(0).Item("BracketType").ToString()
+    '         Dim designId As String = thisData.Tables(0).Rows(0).Item("DesignId").ToString()
+    '         Dim blindId As String = thisData.Tables(0).Rows(0).Item("BlindId").ToString()
+    '         Dim kitName As String = thisData.Tables(0).Rows(0).Item("KitName").ToString()
+    '         Dim designName As String = thisData.Tables(0).Rows(0).Item("DesignName").ToString()
+    '         Dim blindName As String = thisData.Tables(0).Rows(0).Item("BlindName").ToString()
+    '         Dim bracketType As String = thisData.Tables(0).Rows(0).Item("BracketType").ToString()
 
-            Dim priceGroupId As String = thisData.Tables(0).Rows(0).Item("PriceGroupId").ToString()
-            Dim priceGroupIdB As String = thisData.Tables(0).Rows(0).Item("PriceGroupIdB").ToString()
-            Dim qty As String = thisData.Tables(0).Rows(0).Item("Qty").ToString()
-            Dim width As String = thisData.Tables(0).Rows(0).Item("Width").ToString()
-            Dim drop As String = thisData.Tables(0).Rows(0).Item("Drop").ToString()
-            Dim fabricType As String = thisData.Tables(0).Rows(0).Item("FabricType").ToString()
-            Dim fabricTypeB As String = thisData.Tables(0).Rows(0).Item("FabricTypeB").ToString()
-            Dim TubeType As String = thisData.Tables(0).Rows(0).Item("TubeType").ToString()
-            Dim controlType As String = thisData.Tables(0).Rows(0).Item("ControlType").ToString()
-            Dim FrameColour As String = thisData.Tables(0).Rows(0).Item("FrameColour").ToString()
-            Dim AdditionalMotor As String = thisData.Tables(0).Rows(0).Item("AdditionalMotor").ToString()
-            Dim FrameLeft As String = thisData.Tables(0).Rows(0).Item("FrameLeft").ToString()
-            Dim SlatQty As String = thisData.Tables(0).Rows(0).Item("SlatQty").ToString()
-            Dim doorCutOut As String = thisData.Tables(0).Rows(0).Item("DoorCutOut").ToString()
-            Dim NumOfPanel As String = thisData.Tables(0).Rows(0).Item("NumOfPanel").ToString()
-            Dim sqm As String = thisData.Tables(0).Rows(0).Item("SquareMetre").ToString()
-            Dim lnm As String = thisData.Tables(0).Rows(0).Item("LinearMetre").ToString()
-            Dim size As String = "(" & width & " x " & drop & ")"
+    '         Dim priceGroupId As String = thisData.Tables(0).Rows(0).Item("PriceGroupId").ToString()
+    '         Dim priceGroupIdB As String = thisData.Tables(0).Rows(0).Item("PriceGroupIdB").ToString()
+    '         Dim qty As String = thisData.Tables(0).Rows(0).Item("Qty").ToString()
+    '         Dim width As String = thisData.Tables(0).Rows(0).Item("Width").ToString()
+    '         Dim drop As String = thisData.Tables(0).Rows(0).Item("Drop").ToString()
+    '         Dim fabricType As String = thisData.Tables(0).Rows(0).Item("FabricType").ToString()
+    '         Dim fabricTypeB As String = thisData.Tables(0).Rows(0).Item("FabricTypeB").ToString()
+    '         Dim TubeType As String = thisData.Tables(0).Rows(0).Item("TubeType").ToString()
+    '         Dim controlType As String = thisData.Tables(0).Rows(0).Item("ControlType").ToString()
+    '         Dim FrameColour As String = thisData.Tables(0).Rows(0).Item("FrameColour").ToString()
+    '         Dim AdditionalMotor As String = thisData.Tables(0).Rows(0).Item("AdditionalMotor").ToString()
+    '         Dim FrameLeft As String = thisData.Tables(0).Rows(0).Item("FrameLeft").ToString()
+    '         Dim SlatQty As String = thisData.Tables(0).Rows(0).Item("SlatQty").ToString()
+    '         Dim doorCutOut As String = thisData.Tables(0).Rows(0).Item("DoorCutOut").ToString()
+    '         Dim NumOfPanel As String = thisData.Tables(0).Rows(0).Item("NumOfPanel").ToString()
+    '         Dim sqm As String = thisData.Tables(0).Rows(0).Item("SquareMetre").ToString()
+    '         Dim lnm As String = thisData.Tables(0).Rows(0).Item("LinearMetre").ToString()
+    '         Dim size As String = "(" & width & " x " & drop & ")"
 
 
-            Dim thisMatrix As Decimal = 0.00
-            Dim thisMatrixB As Decimal = 0.00
-            Dim finalMatrix As Decimal = 0.00
+    '         Dim thisMatrix As Decimal = 0.00
+    '         Dim thisMatrixB As Decimal = 0.00
+    '         Dim finalMatrix As Decimal = 0.00
 
             
-            Dim CoatingPrice As String = GetCoatingPrice(HeaderId, kitName)
-            If Not priceGroupId = "" Then
-                Dim Type As String = "Matrix"
+    '         Dim CoatingPrice As String = GetCoatingPrice(HeaderId, kitName)
+    '         If Not priceGroupId = "" Then
+    '             Dim Type As String = "Matrix"
 
-                Dim findMetre As String = lnm
-                If designName = "Cellular Blinds" And blindName = "Potrait" Then
-                    width = "0"
-                    drop = "0"
-                    findMetre = sqm
-                End If
+    '             Dim findMetre As String = lnm
+    '             If designName = "Cellular Blinds" And blindName = "Potrait" Then
+    '                 width = "0"
+    '                 drop = "0"
+    '                 findMetre = sqm
+    '             End If
 
-                If designName = "Panel Glides" And blindName = "Panel Only" Then
-                    width = "0"
-                    drop = "0"
-                End If
+    '             If designName = "Panel Glides" And blindName = "Panel Only" Then
+    '                 width = "0"
+    '                 drop = "0"
+    '             End If
 
-                If designName = "Additional" And OrderType = "Door and Window" Then
-                    delivery = "Pick Up"
-                End If
+    '             If designName = "Additional" And OrderType = "Door and Window" Then
+    '                 delivery = "Pick Up"
+    '             End If
 
-                If designName = "Surcharge" Then
-                    width = "0"
-                    drop = "0"
-                End If
+    '             If designName = "Surcharge" Then
+    '                 width = "0"
+    '                 drop = "0"
+    '             End If
 
-                If designName = "Door" Then
-                    delivery = "Pick Up"
-                End If
+    '             If designName = "Door" Then
+    '                 delivery = "Pick Up"
+    '             End If
 
-                If designName = "Supply Only" Then
-                    delivery = "Pick Up"
-                    If InArray(blindName, "Frame Only") OR (InArray(blindName, "Mesh Only") AND InArray(TubeType, "Ultra Barrier Mesh")) Then
-                        width = "0"
-                    End If
-                    drop = "0"
-                End If
+    '             If designName = "Supply Only" Then
+    '                 delivery = "Pick Up"
+    '                 If InArray(blindName, "Frame Only") OR (InArray(blindName, "Mesh Only") AND InArray(TubeType, "Ultra Barrier Mesh")) Then
+    '                     width = "0"
+    '                 End If
+    '                 drop = "0"
+    '             End If
 
-                If designName = "Window" Then
-                    delivery = "Pick Up"
-                    If TubeType = "Flyscreens" Then
-                        width = "0"
-                        drop = "0"
-                        findMetre = sqm
-                    End If
-                End If
+    '             If designName = "Window" Then
+    '                 delivery = "Pick Up"
+    '                 If TubeType = "Flyscreens" Then
+    '                     width = "0"
+    '                     drop = "0"
+    '                     findMetre = sqm
+    '                 End If
+    '             End If
 
-                If storeId = "LS-A224" Then '#JPM Direct Pty Ltd
-                    delivery = "INT-PU"
-                End If
+    '             If storeId = "LS-A224" Then '#JPM Direct Pty Ltd
+    '                 delivery = "INT-PU"
+    '             End If
 
-                Dim ListParamCost As New List(Of Object) From {
-                    priceGroupId,
-                    delivery,
-                    drop,
-                    width,
-                    designName,
-                    blindName,
-                    TubeType,
-                    controlType
-                }
-                Dim getMatrix As Decimal = GetGridCost(ListParamCost)
+    '             Dim ListParamCost As New List(Of Object) From {
+    '                 priceGroupId,
+    '                 delivery,
+    '                 drop,
+    '                 width,
+    '                 designName,
+    '                 blindName,
+    '                 TubeType,
+    '                 controlType
+    '             }
+    '             Dim getMatrix As Decimal = GetGridCost(ListParamCost)
                 
-                '#---------------------Custom Matrix---------------------#
-                If designName = "Vertical Blinds" AndAlso blindName = "Slat Only" Then
-                    Dim getMatrixSlat As Decimal = getMatrix * Convert.ToDecimal(SlatQty)
-                    getMatrix = getMatrixSlat
+    '             '#---------------------Custom Matrix---------------------#
+    '             If designName = "Vertical Blinds" AndAlso blindName = "Slat Only" Then
+    '                 Dim getMatrixSlat As Decimal = getMatrix * Convert.ToDecimal(SlatQty)
+    '                 getMatrix = getMatrixSlat
 
-                    ' If getMatrixSlat < 10 Then : getMatrix = 0.00 : End If
-                End If
+    '                 ' If getMatrixSlat < 10 Then : getMatrix = 0.00 : End If
+    '             End If
 
-                If designName = "Cellular Blinds" And blindName = "Potrait" Then
-                    getMatrix = getMatrix * Convert.ToDecimal(findMetre)
-                End If
+    '             If designName = "Cellular Blinds" And blindName = "Potrait" Then
+    '                 getMatrix = getMatrix * Convert.ToDecimal(findMetre)
+    '             End If
 
-                If designName = "Supply Only" Then
-                    getMatrix = getMatrix * Convert.ToDecimal(findMetre)
-                End If
+    '             If designName = "Supply Only" Then
+    '                 getMatrix = getMatrix * Convert.ToDecimal(findMetre)
+    '             End If
 
-                If designName = "Panel Glides" And blindName = "Panel Only" Then
-                    getMatrix = getMatrix * CInt(NumOfPanel)
-                End If
-
-
-                '#---------------------Discount For Store Account---------------------#
-                Dim ListParamDiscount As New List(Of Object) From {
-                    HeaderId,
-                    storeId,
-                    priceGroupId,
-                    getMatrix,
-                    designId,
-                    blindId,
-                    fabricType
-                }
-                Dim thisDiscount As Decimal = HitungDiscount(ListParamDiscount) 'HitungDiscount(storeId, priceGroupId, getMatrix)
-                thisMatrix = getMatrix - thisDiscount
-                Dim realMatrix As Decimal = thisMatrix
+    '             If designName = "Panel Glides" And blindName = "Panel Only" Then
+    '                 getMatrix = getMatrix * CInt(NumOfPanel)
+    '             End If
 
 
-                '#---------------------Custom Discount for Extra Discount---------------------#
-                Dim thisCustomDiscount As Decimal = HitungCustomDiscount(HeaderId,ItemId, thisMatrix, Type)
-                If thisCustomDiscount > 0  Then
-                    thisMatrix = thisMatrix - thisCustomDiscount
-                End If
+    '             '#---------------------Discount For Store Account---------------------#
+    '             Dim ListParamDiscount As New List(Of Object) From {
+    '                 HeaderId,
+    '                 storeId,
+    '                 priceGroupId,
+    '                 getMatrix,
+    '                 designId,
+    '                 blindId,
+    '                 fabricType
+    '             }
+    '             Dim thisDiscount As Decimal = HitungDiscount(ListParamDiscount) 'HitungDiscount(storeId, priceGroupId, getMatrix)
+    '             thisMatrix = getMatrix - thisDiscount
+    '             Dim realMatrix As Decimal = thisMatrix
 
-                '#---------------------Create Description---------------------#
-                Dim description As String = kitName & " " & size
 
-                If InArray(designName, "Additional") Then
-                    description = kitName
-                    If blindName = "Long Length Surcharge" Then
-                        Dim CustomerId As String = GetItemData(String.Format("SELECT StoreId FROM OrderHeaders WHERE Id = '{0}'", HeaderId))
-                        Dim States As String = GetItemData(String.Format("SELECT States FROM CustomerAddress WHERE CustomerId = '{0}'", CustomerId))
-                        description = String.Format("{0} {1}", KitName, States)
-                    End If
-                End If
+    '             '#---------------------Custom Discount for Extra Discount---------------------#
+    '             Dim thisCustomDiscount As Decimal = HitungCustomDiscount(HeaderId,ItemId, thisMatrix, Type)
+    '             If thisCustomDiscount > 0  Then
+    '                 thisMatrix = thisMatrix - thisCustomDiscount
+    '             End If
 
-                If InArray(designName, "Roller Blinds") Then
-                    description = "Roller #" & fabricType & " " & size
-                End If
+    '             '#---------------------Create Description---------------------#
+    '             Dim description As String = kitName & " " & size
 
-                If InArray(designName, "Veri Shades", "Vertical Track Only") Then
-                    description = kitName & " #" & fabricType
-                    If InArray(blindName, "Veri Shades Track Only", "Vertical Track Only") Then
-                        description = kitName
-                    End If
-                End If
+    '             If InArray(designName, "Additional") Then
+    '                 description = kitName
+    '                 If blindName = "Long Length Surcharge" Then
+    '                     Dim CustomerId As String = GetItemData(String.Format("SELECT StoreId FROM OrderHeaders WHERE Id = '{0}'", HeaderId))
+    '                     Dim States As String = GetItemData(String.Format("SELECT States FROM CustomerAddress WHERE CustomerId = '{0}'", CustomerId))
+    '                     description = String.Format("{0} {1}", KitName, States)
+    '                 End If
+    '             End If
 
-                If InArray(designName, "Cellular Blinds") Then
-                    description = String.Format("{0} {1} {2} {3}", blindName, controlType, fabricType, size)
+    '             If InArray(designName, "Roller Blinds") Then
+    '                 description = "Roller #" & fabricType & " " & size
+    '             End If
 
-                    If InArray(blindName, "Galaxy") Then
-                        description = String.Format("{0} ({1}) {2} #{3} {4}", blindName, bracketType, controlType, fabricType, size) 
-                    End If
+    '             If InArray(designName, "Veri Shades", "Vertical Track Only") Then
+    '                 description = kitName & " #" & fabricType
+    '                 If InArray(blindName, "Veri Shades Track Only", "Vertical Track Only") Then
+    '                     description = kitName
+    '                 End If
+    '             End If
 
-                    If InArray(blindName, "Potrait") Then 
-                        description = String.Format("{0} {1} #{2} {3}", blindName, bracketType, fabricType, size)
-                    End If
-                End If
+    '             If InArray(designName, "Cellular Blinds") Then
+    '                 description = String.Format("{0} {1} {2} {3}", blindName, controlType, fabricType, size)
 
-                If InArray(designName, "Pelmet") Then
-                    description = String.Format("{0} (Width : {1}mm)", kitName, width)
-                End IF
+    '                 If InArray(blindName, "Galaxy") Then
+    '                     description = String.Format("{0} ({1}) {2} #{3} {4}", blindName, bracketType, controlType, fabricType, size) 
+    '                 End If
 
-                '#---------------------Insert Order Detail Price---------------------#
-                If blindName = "Powder Coating" Then
-                    Dim FindMatrix As Decimal = 0
-                    If Decimal.TryParse(CoatingPrice, FindMatrix) Then
-                        If FindMatrix > getMatrix Then 
-                            getMatrix = FindMatrix
-                        End If
-                    End If
-                End If
+    '                 If InArray(blindName, "Potrait") Then 
+    '                     description = String.Format("{0} {1} #{2} {3}", blindName, bracketType, fabricType, size)
+    '                 End If
+    '             End If
 
-                Dim ListParam As New List(Of Object) From {
-                    HeaderId,
-                    ItemId,
-                    Type,
-                    qty,
-                    description,
-                    getMatrix,
-                    thisDiscount,
-                    thisCustomDiscount
-                }
+    '             If InArray(designName, "Pelmet") Then
+    '                 description = String.Format("{0} (Width : {1}mm)", kitName, width)
+    '             End IF
 
-                ' If designName = "Vertical Blinds" AndAlso blindName = "Slat Only" Then
-                '     If thisMatrix > 0 Then
-                '         ' Call PriceDetail(HeaderId, ItemId, Type, qty, description, realMatrix, thisMatrix, thisDiscount, thisCustomDiscount)
-                '         Call PriceDetail(ListParam)
-                '     End If
-                ' Else
-                    ' Call PriceDetail(HeaderId, ItemId, Type, qty, description, realMatrix, thisMatrix, thisDiscount, thisCustomDiscount)
-                    Call PriceDetail(ListParam)
-                ' End If
+    '             '#---------------------Insert Order Detail Price---------------------#
+    '             If blindName = "Powder Coating" Then
+    '                 Dim FindMatrix As Decimal = 0
+    '                 If Decimal.TryParse(CoatingPrice, FindMatrix) Then
+    '                     If FindMatrix > getMatrix Then 
+    '                         getMatrix = FindMatrix
+    '                     End If
+    '                 End If
+    '             End If
 
+    '             Dim ListParam As New List(Of Object) From {
+    '                 HeaderId,
+    '                 ItemId,
+    '                 Type,
+    '                 qty,
+    '                 description,
+    '                 getMatrix,
+    '                 thisDiscount,
+    '                 thisCustomDiscount
+    '             }
+
+    '             ' If designName = "Vertical Blinds" AndAlso blindName = "Slat Only" Then
+    '             '     If thisMatrix > 0 Then
+    '             '         ' Call PriceDetail(HeaderId, ItemId, Type, qty, description, realMatrix, thisMatrix, thisDiscount, thisCustomDiscount)
+    '             '         Call PriceDetail(ListParam)
+    '             '     End If
+    '             ' Else
+    '                 ' Call PriceDetail(HeaderId, ItemId, Type, qty, description, realMatrix, thisMatrix, thisDiscount, thisCustomDiscount)
+    '                 Call PriceDetail(ListParam)
+    '             ' End If
+
+    '         End If
+
+    '         If Not PriceGroupIdB = "" Then
+    '             Dim TypeB As String = "Matrix"
+    '             Dim ListParamCostB As New List(Of Object) From {
+    '                 priceGroupIdB,
+    '                 delivery,
+    '                 drop,
+    '                 width,
+    '                 designName,
+    '                 blindName,
+    '                 TubeType,
+    '                 controlType
+    '             }
+    '             Dim getMatrixB As Decimal = GetGridCost(ListParamCostB)
+
+    '             '#---------------------Discount For Store Account---------------------#
+    '             Dim ListParamDiscountB As New List(Of Object) From {
+    '                 HeaderId,
+    '                 storeId,
+    '                 priceGroupIdB,
+    '                 getMatrixB,
+    '                 designId,
+    '                 blindId,
+    '                 fabricTypeB
+    '             }
+    '             Dim thisDiscountB As Decimal = HitungDiscount(ListParamDiscountB) 'HitungDiscount(storeId, priceGroupIdB, getMatrixB)
+    '             thisMatrixB = getMatrixB - thisDiscountB
+    '             Dim realMatrixB As Decimal = thisMatrixB
+
+    '             '#---------------------Custom Discount for Extra Discount---------------------#
+    '             Dim thisCustomDiscountB As Decimal = HitungCustomDiscount(HeaderId,ItemId, thisMatrixB, TypeB)
+    '             If thisCustomDiscountB > 0  Then
+    '                 thisMatrixB = thisMatrixB - thisCustomDiscountB
+    '             End If
+
+    '             '#---------------------Create Description---------------------#
+    '             Dim descriptionB As String = kitName & " " & size
+
+    '             If designName = "Cellular Blinds" Then
+    '                 descriptionB = String.Format("{0} {1} {2} {3}", blindName, controlType, fabricTypeB, size)
+    '                 If blindName = "Galaxy" Then
+    '                     descriptionB = String.Format("{0} ({1}) {2} #{3} {4}", blindName, bracketType, controlType, fabricTypeB, size) 
+    '                 End If
+    '             End If
+
+    '             Dim ListParamB As New List(Of Object) From {
+    '                 HeaderId,
+    '                 ItemId,
+    '                 TypeB,
+    '                 qty,
+    '                 descriptionB,
+    '                 getMatrixB,
+    '                 thisDiscountB,
+    '                 thisCustomDiscountB
+    '             }
+
+    '             ' Call PriceDetail(HeaderId, ItemId, TypeB, qty, descriptionB, realMatrixB, thisMatrixB, thisDiscountB, thisCustomDiscountB)
+    '             Call PriceDetail(ListParamB)
+    '         End If
+
+    '         '#---------------------Hitung Total Matrix---------------------#
+    '         finalMatrix = thisMatrix + thisMatrixB
+    '         If blindName = "Powder Coating" Then
+    '             Dim FindMatrix As Decimal = 0
+    '             If Decimal.TryParse(CoatingPrice, FindMatrix) Then
+    '                 If FindMatrix > finalMatrix Then 
+    '                     finalMatrix = FindMatrix
+    '                 End If
+    '             End If
+    '         End If
+
+    '         Call UpdateMatrix(ItemId, qty, finalMatrix)
+    '     End If
+    ' End Sub
+
+    Public Sub HitungHarga(HeaderId As String, ItemId As String)
+        Dim headerRow As DataSet = GetListData(String.Format("SELECT Delivery, StoreId, OrderType FROM OrderHeaders WHERE Id='{0}'", EscapeSql(HeaderId)))
+        If headerRow Is Nothing OrElse headerRow.Tables.Count = 0 OrElse headerRow.Tables(0).Rows.Count = 0 Then
+            Exit Sub
+        End If
+
+        Dim delivery As String = headerRow.Tables(0).Rows(0).Item("Delivery").ToString()
+        Dim storeId As String = headerRow.Tables(0).Rows(0).Item("StoreId").ToString()
+        Dim orderType As String = headerRow.Tables(0).Rows(0).Item("OrderType").ToString()
+
+        Dim thisData As DataSet = GetListData(String.Format("SELECT * FROM view_details WHERE Id='{0}' AND Active=1 ORDER BY Id ASC", EscapeSql(ItemId)))
+        If thisData Is Nothing OrElse thisData.Tables.Count = 0 OrElse thisData.Tables(0).Rows.Count = 0 Then
+            Exit Sub
+        End If
+
+        Dim row As DataRow = thisData.Tables(0).Rows(0)
+        Dim designId As String = row.Item("DesignId").ToString()
+        Dim blindId As String = row.Item("BlindId").ToString()
+        Dim kitName As String = row.Item("KitName").ToString()
+        Dim designName As String = row.Item("DesignName").ToString()
+        Dim blindName As String = row.Item("BlindName").ToString()
+        Dim bracketType As String = row.Item("BracketType").ToString()
+
+        Dim priceGroupId As String = row.Item("PriceGroupId").ToString()
+        Dim priceGroupIdB As String = row.Item("PriceGroupIdB").ToString()
+        Dim qty As String = row.Item("Qty").ToString()
+        Dim width As String = row.Item("Width").ToString()
+        Dim drop As String = row.Item("Drop").ToString()
+        Dim fabricType As String = row.Item("FabricType").ToString()
+        Dim fabricTypeB As String = row.Item("FabricTypeB").ToString()
+        Dim tubeType As String = row.Item("TubeType").ToString()
+        Dim controlType As String = row.Item("ControlType").ToString()
+        Dim slatQty As String = row.Item("SlatQty").ToString()
+        Dim numOfPanel As String = row.Item("NumOfPanel").ToString()
+        Dim sqm As String = row.Item("SquareMetre").ToString()
+        Dim lnm As String = row.Item("LinearMetre").ToString()
+
+        Dim coatingPrice As String = GetCoatingPrice(HeaderId, kitName)
+        Dim thisMatrix As Decimal = 0D
+        Dim thisMatrixB As Decimal = 0D
+
+        If Not String.IsNullOrEmpty(priceGroupId) Then
+            thisMatrix = CalculateMatrixPrice(
+                HeaderId, ItemId, storeId, orderType,
+                designId, blindId, kitName, designName, blindName, bracketType,
+                priceGroupId, qty, width, drop, fabricType, tubeType, controlType,
+                slatQty, numOfPanel, sqm, lnm, delivery, coatingPrice,
+                matrixType:="Matrix",
+                includeExtendedDescriptions:=True
+            )
+        End If
+
+        If Not String.IsNullOrEmpty(priceGroupIdB) Then
+            thisMatrixB = CalculateMatrixPrice(
+                HeaderId, ItemId, storeId, orderType,
+                designId, blindId, kitName, designName, blindName, bracketType,
+                priceGroupIdB, qty, width, drop, fabricTypeB, tubeType, controlType,
+                slatQty, numOfPanel, sqm, lnm, delivery, coatingPrice,
+                matrixType:="Matrix",
+                includeExtendedDescriptions:=False
+            )
+        End If
+
+        ' Hitung Total Matrix
+        Dim finalMatrix As Decimal = thisMatrix + thisMatrixB
+        If blindName = "Powder Coating" Then
+            finalMatrix = ApplyCoatingOverride(coatingPrice, finalMatrix)
+        End If
+
+        UpdateMatrix(ItemId, qty, finalMatrix)
+    End Sub
+
+    Private Function CalculateMatrixPrice(
+        HeaderId As String,
+        ItemId As String,
+        storeId As String,
+        orderType As String,
+        designId As String,
+        blindId As String,
+        kitName As String,
+        designName As String,
+        blindName As String,
+        bracketType As String,
+        priceGroupId As String,
+        qty As String,
+        width As String,
+        drop As String,
+        fabricType As String,
+        tubeType As String,
+        controlType As String,
+        slatQty As String,
+        numOfPanel As String,
+        sqm As String,
+        lnm As String,
+        delivery As String,
+        coatingPrice As String,
+        matrixType As String,
+        includeExtendedDescriptions As Boolean
+    ) As Decimal
+        Dim adjustedWidth As String = width
+        Dim adjustedDrop As String = drop
+        Dim adjustedDelivery As String = delivery
+        Dim findMetre As String = lnm
+
+        AdjustDeliveryAndSize(storeId, orderType, designName, blindName, tubeType, sqm, adjustedWidth, adjustedDrop, adjustedDelivery, findMetre)
+
+        Dim listParamCost As New List(Of Object) From {
+            priceGroupId,
+            adjustedDelivery,
+            adjustedDrop,
+            adjustedWidth,
+            designName,
+            blindName,
+            tubeType,
+            controlType
+        }
+        Dim getMatrix As Decimal = GetGridCost(listParamCost)
+
+        ' Custom Matrix
+        If designName = "Vertical Blinds" AndAlso blindName = "Slat Only" Then
+            getMatrix = getMatrix * Convert.ToDecimal(slatQty)
+        End If
+
+        If designName = "Cellular Blinds" AndAlso blindName = "Potrait" Then
+            getMatrix = getMatrix * Convert.ToDecimal(findMetre)
+        End If
+
+        If designName = "Supply Only" Then
+            getMatrix = getMatrix * Convert.ToDecimal(findMetre)
+        End If
+
+        If designName = "Panel Glides" AndAlso blindName = "Panel Only" Then
+            getMatrix = getMatrix * CInt(numOfPanel)
+        End If
+
+        ' Discount For Store Account
+        Dim listParamDiscount As New List(Of Object) From {
+            HeaderId,
+            storeId,
+            priceGroupId,
+            getMatrix,
+            designId,
+            blindId,
+            fabricType
+        }
+        Dim thisDiscount As Decimal = HitungDiscount(listParamDiscount)
+        Dim thisMatrix As Decimal = getMatrix - thisDiscount
+
+        ' Custom Discount for Extra Discount:
+        ' Cek apakah HitungCustomDiscount perlu menghitung dari harga sebelum diskon pertama (getMatrix)
+        ' atau dari sisa setelah diskon pertama (thisMatrix), serta apakah perlu pembeda Matrix A / B.
+        Dim discountBasis As Decimal = thisMatrix
+        Dim thisCustomDiscount As Decimal = HitungCustomDiscount(HeaderId, ItemId, discountBasis, matrixType)
+        If thisCustomDiscount > 0D Then
+            thisMatrix = thisMatrix - thisCustomDiscount
+        End If
+
+        Dim size As String = "(" & adjustedWidth & " x " & adjustedDrop & ")"
+        Dim description As String = BuildDescription(
+            HeaderId, kitName, designName, blindName, bracketType,
+            fabricType, controlType, adjustedWidth, size, includeExtendedDescriptions
+        )
+
+        If blindName = "Powder Coating" Then
+            getMatrix = ApplyCoatingOverride(coatingPrice, getMatrix)
+        End If
+
+        Dim listParam As New List(Of Object) From {
+            HeaderId,
+            ItemId,
+            matrixType,
+            qty,
+            description,
+            getMatrix,
+            thisDiscount,
+            thisCustomDiscount
+        }
+        PriceDetail(listParam)
+
+        Return thisMatrix
+    End Function
+
+    Private Sub AdjustDeliveryAndSize(
+        storeId As String,
+        orderType As String,
+        designName As String,
+        blindName As String,
+        tubeType As String,
+        sqm As String,
+        ByRef width As String,
+        ByRef drop As String,
+        ByRef delivery As String,
+        ByRef findMetre As String
+    )
+        If designName = "Cellular Blinds" AndAlso blindName = "Potrait" Then
+            width = "0"
+            drop = "0"
+            findMetre = sqm
+        End If
+
+        If designName = "Panel Glides" AndAlso blindName = "Panel Only" Then
+            width = "0"
+            drop = "0"
+        End If
+
+        If designName = "Additional" AndAlso orderType = "Door and Window" Then
+            delivery = "Pick Up"
+        End If
+
+        If designName = "Surcharge" Then
+            width = "0"
+            drop = "0"
+        End If
+
+        If designName = "Door" Then
+            delivery = "Pick Up"
+        End If
+
+        If designName = "Supply Only" Then
+            delivery = "Pick Up"
+            If InArray(blindName, "Frame Only") OrElse (InArray(blindName, "Mesh Only") AndAlso InArray(tubeType, "Ultra Barrier Mesh")) Then
+                width = "0"
             End If
+            drop = "0"
+        End If
 
-            If Not PriceGroupIdB = "" Then
-                Dim TypeB As String = "Matrix"
-                Dim ListParamCostB As New List(Of Object) From {
-                    priceGroupIdB,
-                    delivery,
-                    drop,
-                    width,
-                    designName,
-                    blindName,
-                    TubeType,
-                    controlType
-                }
-                Dim getMatrixB As Decimal = GetGridCost(ListParamCostB)
-
-                '#---------------------Discount For Store Account---------------------#
-                Dim ListParamDiscountB As New List(Of Object) From {
-                    HeaderId,
-                    storeId,
-                    priceGroupIdB,
-                    getMatrixB,
-                    designId,
-                    blindId,
-                    fabricTypeB
-                }
-                Dim thisDiscountB As Decimal = HitungDiscount(ListParamDiscountB) 'HitungDiscount(storeId, priceGroupIdB, getMatrixB)
-                thisMatrixB = getMatrixB - thisDiscountB
-                Dim realMatrixB As Decimal = thisMatrixB
-
-                '#---------------------Custom Discount for Extra Discount---------------------#
-                Dim thisCustomDiscountB As Decimal = HitungCustomDiscount(HeaderId,ItemId, thisMatrixB, TypeB)
-                If thisCustomDiscountB > 0  Then
-                    thisMatrixB = thisMatrixB - thisCustomDiscountB
-                End If
-
-                '#---------------------Create Description---------------------#
-                Dim descriptionB As String = kitName & " " & size
-
-                If designName = "Cellular Blinds" Then
-                    descriptionB = String.Format("{0} {1} {2} {3}", blindName, controlType, fabricTypeB, size)
-                    If blindName = "Galaxy" Then
-                        descriptionB = String.Format("{0} ({1}) {2} #{3} {4}", blindName, bracketType, controlType, fabricTypeB, size) 
-                    End If
-                End If
-
-                Dim ListParamB As New List(Of Object) From {
-                    HeaderId,
-                    ItemId,
-                    TypeB,
-                    qty,
-                    descriptionB,
-                    getMatrixB,
-                    thisDiscountB,
-                    thisCustomDiscountB
-                }
-
-                ' Call PriceDetail(HeaderId, ItemId, TypeB, qty, descriptionB, realMatrixB, thisMatrixB, thisDiscountB, thisCustomDiscountB)
-                Call PriceDetail(ListParamB)
+        If designName = "Window" Then
+            delivery = "Pick Up"
+            If tubeType = "Flyscreens" Then
+                width = "0"
+                drop = "0"
+                findMetre = sqm
             End If
+        End If
 
-            '#---------------------Hitung Total Matrix---------------------#
-            finalMatrix = thisMatrix + thisMatrixB
-            If blindName = "Powder Coating" Then
-                Dim FindMatrix As Decimal = 0
-                If Decimal.TryParse(CoatingPrice, FindMatrix) Then
-                    If FindMatrix > finalMatrix Then 
-                        finalMatrix = FindMatrix
-                    End If
-                End If
-            End If
-
-            Call UpdateMatrix(ItemId, qty, finalMatrix)
+        If storeId = "LS-A224" Then ' #JPM Direct Pty Ltd
+            delivery = "INT-PU"
         End If
     End Sub
+
+    Private Function BuildDescription(
+        HeaderId As String,
+        kitName As String,
+        designName As String,
+        blindName As String,
+        bracketType As String,
+        fabricType As String,
+        controlType As String,
+        width As String,
+        size As String,
+        includeExtendedDescriptions As Boolean
+    ) As String
+        Dim description As String = kitName & " " & size
+
+        If includeExtendedDescriptions Then
+            If InArray(designName, "Additional") Then
+                description = kitName
+                If blindName = "Long Length Surcharge" Then
+                    Dim customerId As String = GetItemData(String.Format("SELECT StoreId FROM OrderHeaders WHERE Id = '{0}'", EscapeSql(HeaderId)))
+                    Dim states As String = GetItemData(String.Format("SELECT States FROM CustomerAddress WHERE CustomerId = '{0}'", EscapeSql(customerId)))
+                    description = String.Format("{0} {1}", kitName, states)
+                End If
+            End If
+
+            If InArray(designName, "Roller Blinds") Then
+                description = "Roller #" & fabricType & " " & size
+            End If
+
+            If InArray(designName, "Veri Shades", "Vertical Track Only") Then
+                description = kitName & " #" & fabricType
+                If InArray(blindName, "Veri Shades Track Only", "Vertical Track Only") Then
+                    description = kitName
+                End If
+            End If
+
+            If InArray(designName, "Cellular Blinds") Then
+                description = String.Format("{0} {1} {2} {3}", blindName, controlType, fabricType, size)
+                If InArray(blindName, "Galaxy") Then
+                    description = String.Format("{0} ({1}) {2} #{3} {4}", blindName, bracketType, controlType, fabricType, size)
+                End If
+                If InArray(blindName, "Potrait") Then
+                    description = String.Format("{0} {1} #{2} {3}", blindName, bracketType, fabricType, size)
+                End If
+            End If
+
+            If InArray(designName, "Pelmet") Then
+                description = String.Format("{0} (Width : {1}mm)", kitName, width)
+            End If
+        Else
+            If designName = "Cellular Blinds" Then
+                description = String.Format("{0} {1} {2} {3}", blindName, controlType, fabricType, size)
+                If blindName = "Galaxy" Then
+                    description = String.Format("{0} ({1}) {2} #{3} {4}", blindName, bracketType, controlType, fabricType, size)
+                End If
+            End If
+        End If
+
+        Return description
+    End Function
+
+    Private Function ApplyCoatingOverride(coatingPrice As String, currentValue As Decimal) As Decimal
+        Dim coatingDecimal As Decimal = 0D
+        If Decimal.TryParse(coatingPrice, coatingDecimal) AndAlso coatingDecimal > currentValue Then
+            Return coatingDecimal
+        End If
+        Return currentValue
+    End Function
+
+    Private Function EscapeSql(value As String) As String
+        If String.IsNullOrEmpty(value) Then Return String.Empty
+        Return value.Replace("'", "''")
+    End Function
 
     Public Sub HitungSurcharge(headerId As String, itemId As String)
         Dim thisData As DataSet = GetListData("SELECT * FROM view_details WHERE Id='" + itemId + "' AND Active=1")
