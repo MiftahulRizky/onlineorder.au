@@ -346,7 +346,7 @@ const bindTape = async (fabricid) => {
     case "Net White":
     case "Standard White":
     case "Eclipse Cotton":
-    case "Verlux Cotton":
+    case "Luxury Cotton":
     case "Classic Snow":
     case "Classic Pearl":
       list.push("Pure White");
@@ -376,7 +376,7 @@ const bindTape = async (fabricid) => {
     case "Net Soft White": // tetap sesuai mapping kamu
     case "Standard Soft White":
     case "Eclipse Soft Grey":
-    case "Verlux Soft Grey":
+    case "Luxury Soft Grey":
       list.push("Soft Grey");
       break;
 
@@ -399,8 +399,8 @@ const bindTape = async (fabricid) => {
       break;
 
     case "Mist Antique White":
-    case "Verlux Flax":
-    case "Verlux Lucent":
+    case "Luxury Flax":
+    case "Luxury Lucent":
     case "Classic Sand":
       list.push("Antique White");
       break;
@@ -414,23 +414,23 @@ const bindTape = async (fabricid) => {
       break;
 
     case "Mist Shell":
-    case "Verlux Sable":
+    case "Luxury Sable":
     case "Classic Dusk":
       list.push("Shell");
       break;
 
     case "Eclipse Hygge":
-    case "Verlux Strike Grey":
+    case "Luxury Strike Grey":
     case "Classic Thunder":
       list.push("Strike Grey");
       break;
 
     case "Eclipse Iron":
-    case "Verlux Indigo":
+    case "Luxury Indigo":
       list.push("Indigo");
       break;
 
-    case "Verlux Herringbone":
+    case "Luxury Herringbone":
       list.push("Herringbone");
       break;
 
