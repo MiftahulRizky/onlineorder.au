@@ -293,7 +293,7 @@ const bindWandColour = (size) => {
   let list = [];
   list.push("White");
   if (!["Custom"].includes(size)) {
-    list.push("Clear Anodize", "Black");
+    list.push("Silver", "Black");
   }
   generateOption("wandcolour", list);
 };
