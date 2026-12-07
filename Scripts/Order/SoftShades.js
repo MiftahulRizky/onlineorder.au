@@ -50,12 +50,13 @@ document.querySelectorAll(".form-control, .form-select").forEach((el) => {
     if (e.target.id === "wandsize") {
       const wandsize = e.target.value;
       const divWandCustomSize = document.getElementById("divWandCustomSize");
+      const tracktype = document.getElementById("tracktype").value;
       document.getElementById("wandcolour").innerHTML = "";
       divWandCustomSize.classList.add("d-none");
       if (["Custom"].includes(wandsize)) {
         divWandCustomSize.classList.remove("d-none");
       }
-      bindWandColour(wandsize);
+      bindWandColour(tracktype, wandsize);
     }
 
     if (e.target.id === "sizetype") {
@@ -384,7 +385,7 @@ const bindItemOrders = async (itemid) => {
         bindTrackColour(item.TrackType),
         bindBracket(item.TrackType),
         bindWandSize(),
-        bindWandColour(item.WandLength),
+        bindWandColour(item.TrackType, item.WandLength),
       ]);
       await Promise.all([handlerSetElementValues(item)]);
     }

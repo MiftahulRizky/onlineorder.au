@@ -363,6 +363,6 @@
         let URIMETHOD = "/Methods/Order/SoftShadeMethod.aspx";
     </script>
 
-    <script type="text/javascript" src="/Scripts/Order/SoftShades.js?v=1.0.5"></script>
+    <script type="text/javascript" src="/Scripts/Order/SoftShades.js?v=1.0.6"></script>
 </asp:Content>
 
