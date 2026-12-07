@@ -300,6 +300,22 @@
                                         </div>  
                                     </div>
 
+                                    <div class="mb-3 mt-4 row " id="">
+                                        <div class="col-11 col-lg-11">
+                                            <div class="alert alert-info " role="alert">
+                                                <div class="d-flex">
+                                                    <div>
+                                                        <i class="ti fs-2 me-2 ti-info-circle"></i>
+                                                    </div>
+                                                    <div>
+                                                        <h4 class="alert-title text-uppercase">Information:</h4>
+                                                        <div class="text-secondary">The fields below are optional. If you wish to customise any of them, click Override in the respective field. Otherwise, the factory standard will apply automatically after clicking Save Changes button at the bottom of the form.</div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
                                     <div class="mb-3 row" id="divCarriers">
                                         <label for="carrier" class="col-lg-3 text-uppercase fw-bold" >carrier qty</label>
                                         <div class="col-lg-4">

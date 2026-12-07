@@ -19790,12 +19790,12 @@ Partial Class Methods_Order_JobSheetMethod
             '#
             result+= trDetStart
                 result+= tdTitleStart & "Slat Type" & tdDetEnd
-                result+= tdDetStart & "" & tdDetEnd
-                result+= tdDetStart & "" & tdDetEnd
-                result+= tdDetStart & "" & tdDetEnd
-                result+= tdDetStart & "" & tdDetEnd
-                result+= tdDetStart & "" & tdDetEnd
-                result+= tdDetRight & "" & tdDetEnd
+                result+= tdDetStart & "Make Size" & tdDetEnd
+                result+= tdDetStart & "Make Size" & tdDetEnd
+                result+= tdDetStart & "Make Size" & tdDetEnd
+                result+= tdDetStart & "Make Size" & tdDetEnd
+                result+= tdDetStart & "Make Size" & tdDetEnd
+                result+= tdDetRight & "Make Size" & tdDetEnd
             result+= trDetEnd
 
 

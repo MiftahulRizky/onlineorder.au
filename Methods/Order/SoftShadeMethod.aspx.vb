@@ -495,7 +495,8 @@ Partial Class Methods_SoftShadeMethod
                     BlindName,
                     data.stack,
                     carrier,
-                    data.carrieroverride
+                    data.carrieroverride,
+                    data.tracktype
                 }
                 slatqty = FindSlats(ListParam)
 
@@ -513,7 +514,8 @@ Partial Class Methods_SoftShadeMethod
                     BlindName,
                     data.stack,
                     carrier,
-                    data.carrieroverride
+                    data.carrieroverride,
+                    data.tracktype
                 }
                 endslats = FindSlats(ListParam)
 
@@ -901,6 +903,8 @@ Partial Class Methods_SoftShadeMethod
                             Result = Drop - 70
                         Case "Shade"
                             Result = Drop - 50
+                        Case "Javaline (H)"
+                            Result = Drop - 55
                     End Select
                 Else If Mounting = "Reveal Fit" Then
                     Select Case TrackType
@@ -910,6 +914,8 @@ Partial Class Methods_SoftShadeMethod
                             Result = Drop - 65
                         Case "Shade"
                             Result = Drop - 50
+                        Case "Javaline (H)"
+                            Result = Drop - 55
                     End Select
                 End If
             End If
@@ -931,6 +937,7 @@ Partial Class Methods_SoftShadeMethod
             Dim Stacking As String = CStr(ListParam(2))
             Dim Carrier As Integer = CInt(ListParam(3))
             Dim CarrierOverride As Boolean = CBool(ListParam(4))
+            Dim TrackType As Boolean = CBool(ListParam(5))
 
             If BlindName ="Complete Blind" Then
                 Select Case Stacking

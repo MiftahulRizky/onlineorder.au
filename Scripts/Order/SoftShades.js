@@ -278,9 +278,11 @@ const bindTrackType = () => {
 
 const bindTrackColour = (type) => {
   if (!type) return;
-  let list = ["Birch", "Black", "White"];
+  let list = [];
   if (type === "Javaline (H)") {
-    list.push("Silver");
+    list.push("White", "Ivory", "Beige", "Black", "Silver");
+  } else {
+    list.push("Birch", "Black", "White");
   }
   generateOption("trackcolour", list);
 };
@@ -291,12 +293,17 @@ const bindWandSize = () => {
   generateOption("wandsize", list);
 };
 
-const bindWandColour = (size) => {
-  if (!size) return;
+const bindWandColour = (track, size) => {
+  if (!size || !track) return;
   let list = [];
-  list.push("White");
-  if (!["Custom"].includes(size)) {
-    list.push("Silver", "Black");
+
+  if (track === "Javaline (H)") {
+    list.push("White", "Ivory", "Beige", "Black", "Grey");
+  } else {
+    list.push("White");
+    if (!["Custom"].includes(size)) {
+      list.push("Silver", "Black");
+    }
   }
   generateOption("wandcolour", list);
 };
@@ -309,6 +316,7 @@ const bindBracket = (track) => {
     case "Cube":
     case "Standard":
     case "Shade":
+    case "Javaline (H)":
       list.push("Ceiling clip", "Ext Face", "Ext Rev", "L Bkt w Clip ff");
       break;
     case "Decorative (Flat)":

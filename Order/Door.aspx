@@ -388,6 +388,18 @@
         </div>
     </div>
 
+    <div class="alert alert-info" role="alert">
+        <div class="d-flex">
+            <div>
+                <i class="ti ti-info-circle"></i>
+            </div>
+            <div>
+                <h4 class="alert-title">This is a custom alert box!</h4>
+                <div class="text-secondary">Here is something that you might like to know.</div>
+            </div>
+        </div>
+    </div>
+
     <script type="text/javascript">
         let DESIGNIDORI = "397EB210-E264-49EC-ABF4-DA39B6C018F3";
         let HEADERID = '<%=Session("headerId")%>';
