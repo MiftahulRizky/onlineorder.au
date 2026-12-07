@@ -48,7 +48,7 @@ document.querySelectorAll(".form-control, .form-select").forEach((el) => {
         bindSlatSize(),
         bindTrackColour(tubetype),
         bindStackPosition(),
-        bindChains(),
+        bindChains(tubetype),
         bindWandLength(),
         bindBracketType(),
         bindBracketColour(tubetype),
@@ -443,7 +443,7 @@ const bindControls = async (designid, blindid, tubetype) => {
           bindSlatSize(),
           bindTrackColour(tubetype),
           bindStackPosition(),
-          bindChains(),
+          bindChains(tubetype),
           bindWandLength(),
           bindBracketType(),
           bindBracketColour(tubetype),
@@ -754,11 +754,11 @@ const bindTrackColour = (tubetype) => {
 
   if (tubetype === "Javaline") {
     data.push(
+      { value: "Silver", text: "Silver" },
       { value: "White", text: "White" },
-      { value: "Beige", text: "Beige" },
       { value: "Ivory", text: "Ivory" },
+      { value: "Beige", text: "Beige" },
       { value: "Black", text: "Black" },
-      { value: "Grey", text: "Grey" },
     );
   }
 
@@ -817,19 +817,25 @@ const bindStackPosition = () => {
   });
 };
 
-const bindChains = () => {
+const bindChains = (tubetype) => {
   const sel = document.getElementById("chaincolour");
   sel.innerHTML = ""; //reset
 
+  if (!tubetype) return;
+
   let data = [];
-  data.push(
-    { value: "Beige", text: "Beige" },
-    { value: "Birch White", text: "Birch White" },
-    { value: "Black", text: "Black" },
-    { value: "Grey", text: "Grey" },
-    { value: "Stainless Steel", text: "Stainless Steel" },
-    { value: "White", text: "White" },
-  );
+  if (tubetype === "Javaline") {
+    data.push({ value: "Nickel Plated", text: "Nickel Plated" });
+  } else {
+    data.push(
+      { value: "Beige", text: "Beige" },
+      { value: "Birch White", text: "Birch White" },
+      { value: "Black", text: "Black" },
+      { value: "Grey", text: "Grey" },
+      { value: "Stainless Steel", text: "Stainless Steel" },
+      { value: "White", text: "White" },
+    );
+  }
 
   if (data.length > 1) {
     const defaultOption = document.createElement("option");
@@ -895,6 +901,14 @@ const bindWandColour = (tubetype, wandlength) => {
       data.push(
         { value: "Clear", text: "Clear" },
         { value: "White", text: "White" },
+      );
+    } else if (tubetype === "Javaline") {
+      data.push(
+        { value: "Grey", text: "Grey" },
+        { value: "White", text: "White" },
+        { value: "Ivory", text: "Ivory" },
+        { value: "Beige", text: "Beige" },
+        { value: "Black", text: "Black" },
       );
     } else {
       data.push(
@@ -1014,8 +1028,11 @@ const bindHanger = (blindname, tubetype) => {
         { value: "White", text: "White" },
       );
     }
-    if (["Fairline", "Javaline", "Phoenixline"].includes(tubetype)) {
+    if (["Fairline", "Phoenixline"].includes(tubetype)) {
       data.push({ value: "Standard", text: "Standard" });
+    }
+    if (["Javaline"].includes(tubetype)) {
+      data.push({ value: "H Hook", text: "H Hook" });
     }
   }
 
@@ -1116,7 +1133,7 @@ const bindItemOrders = async (itemid) => {
         bindSlatSize(),
         bindTrackColour(item.TubeType),
         bindStackPosition(),
-        bindChains(),
+        bindChains(item.TubeType),
         bindWandLength(),
         bindWandColour(item.TubeType, item.WandLength),
         bindBracketType(),

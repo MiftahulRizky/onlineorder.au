@@ -937,7 +937,7 @@ Partial Class Methods_SoftShadeMethod
             Dim Stacking As String = CStr(ListParam(2))
             Dim Carrier As Integer = CInt(ListParam(3))
             Dim CarrierOverride As Boolean = CBool(ListParam(4))
-            Dim TrackType As Boolean = CBool(ListParam(5))
+            Dim TrackType As String = CStr(ListParam(5))
 
             If BlindName ="Complete Blind" Then
                 Select Case Stacking

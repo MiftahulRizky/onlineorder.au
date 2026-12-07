@@ -376,7 +376,7 @@ Partial Class Methods_Order_VerticalBlindMethod
             If isChain Then
                 Dim ChainColour As String = String.format("({0})", data.chaincolour)
                 If data.chainlength = "Standard" Then
-                    chainlength = 2/3 * drop
+                    chainlength = Math.Round((2/3) * drop)
                 End If
                 If data.chainlength = "Custom" Then
                     chainlength = customchainlength
