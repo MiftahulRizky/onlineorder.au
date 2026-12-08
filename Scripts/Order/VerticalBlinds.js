@@ -1032,7 +1032,10 @@ const bindHanger = (blindname, tubetype) => {
       data.push({ value: "Standard", text: "Standard" });
     }
     if (["Javaline"].includes(tubetype)) {
-      data.push({ value: "H Hook", text: "H Hook" });
+      data.push(
+        { value: "Standard", text: "Standard" },
+        { value: "H Hook", text: "H Hook" },
+      );
     }
   }
 
