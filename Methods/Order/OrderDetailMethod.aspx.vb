@@ -2244,6 +2244,24 @@ Partial Class Methods_Order_OrderDetailMethod
                     sb.AppendLine("^PQ1,0,0,Y")
                     sb.AppendLine("^XZ")
                     sb.AppendLine()
+
+                    If Delivery = "Delivery" Then
+                        sb.AppendLine("^XA")
+                        sb.AppendLine("^FO17,50")
+                        sb.AppendLine(String.Format("^FO35,10^A0N,45,45^CI13^FH^FD{0}^FS", StoreName))
+                        sb.AppendLine(String.Format("^FO35,50^A0N,40,40^CI13^FH^FD{0}^FS", OrderCust))
+                        sb.AppendLine(String.Format("^FO600,90^A0N,40,40^CI13^FH^FD{0}^FS", OrderNo))
+                        sb.AppendLine(String.Format("^FO35,90^A0N,45,45^CI13^FH^FD{0}^FS", headerid))
+                        sb.AppendLine(String.Format("^FO600,130^A0N,25,25^CI13^FH^FD{0}^FS", Location))
+                        sb.AppendLine(String.Format("^FO35,140^A0N,25,25^CI13^FH^FD{0}^FS", FabricName))
+                        sb.AppendLine(String.Format("^FO35,173^A0N,25,25^CI13^FH^FD{0}^FS", Product))
+                        ' Menampilkan nomor urut halaman aktif (PageOf) dari total keseluruhan (TotalCount)
+                        sb.AppendLine(String.Format("^FO610,155^A0N,30,30^CI13^FH^FD({0} OF {1})^FS", PageOf, TotalCount))
+                        sb.AppendLine(String.Format("^FO630,49^A0N,45,45^CI13^FH^FD{0}^FS", Delivery))
+                        sb.AppendLine("^PQ1,0,0,Y")
+                        sb.AppendLine("^XZ")
+                        sb.AppendLine()
+                    End If
                 Next
             Next
 
