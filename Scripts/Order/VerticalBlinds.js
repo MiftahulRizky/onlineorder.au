@@ -1028,7 +1028,7 @@ const bindHanger = (blindname, tubetype) => {
         { value: "White", text: "White" },
       );
     }
-    if (["Fairline", "Phoenixline"].includes(tubetype)) {
+    if (["Fairline", "Phoenixline", "28mm Tiltrack"].includes(tubetype)) {
       data.push({ value: "Standard", text: "Standard" });
     }
     if (["Javaline"].includes(tubetype)) {
@@ -1185,6 +1185,7 @@ const handlerElementVisibility = async (
     const divBottom = document.getElementById("divBottom");
     const divInsertInTrack = document.getElementById("divInsertInTrack");
     const divSloper = document.getElementById("divSloper");
+    const divInfoDeduc = document.getElementById("divInfoDeduc");
     const divCarriers = document.getElementById("divCarriers");
     const divSpacer = document.getElementById("divSpacer");
     const divFabricDrop = document.getElementById("divFabricDrop");
@@ -1218,6 +1219,7 @@ const handlerElementVisibility = async (
     divBottom.classList.add("d-none");
     divInsertInTrack.classList.add("d-none");
     divSloper.classList.add("d-none");
+    divInfoDeduc.classList.add("d-none");
     divCarriers.classList.add("d-none");
     divSpacer.classList.add("d-none");
     divFabricDrop.classList.add("d-none");
@@ -1242,6 +1244,7 @@ const handlerElementVisibility = async (
     if (!tubetype) return;
     if (["Complete", "Track Only"].includes(blindname)) {
       divControlType.classList.remove("d-none");
+      divInfoDeduc.classList.remove("d-none");
     }
 
     if (!controltype) return;

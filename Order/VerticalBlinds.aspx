@@ -300,7 +300,7 @@
                                         </div>  
                                     </div>
 
-                                    <div class="mb-3 mt-4 row " id="">
+                                    <div class="mb-3 mt-4 row " id="divInfoDeduc">
                                         <div class="col-11 col-lg-11">
                                             <div class="alert alert-info " role="alert">
                                                 <div class="d-flex">
