@@ -1800,38 +1800,38 @@ Public Class PublicConfig
                             queryCharge = String.Format("SELECT TOP 1 [Cost] FROM CassetteExtra WHERE [PriceGroupId] = '{0}' AND Width >= '{1}' AND [Drop] >='{2}' ORDER BY [Drop], Width, [Cost] ASC", UCase(priceGroupId).ToString(), width, drop)
                         End If
 
-                        If InStr(charge, "Delivery Surcharges") > 0 Then
+                        ' If InStr(charge, "Delivery Surcharges") > 0 Then
                             
-                            Dim Count As String = "First"
-                            Dim Nsw As String = ""
-                            width = "0"
-                            drop = "0"
+                        '     Dim Count As String = "First"
+                        '     Dim Nsw As String = ""
+                        '     width = "0"
+                        '     drop = "0"
 
-                            If states = "NSW" Then
-                                Select Case postCode
-                                    Case 2000 To 2239, 2250 To 2310, 2500 To 2532
-                                        Nsw = "Metro"
-                                    Case 2311 To 2484, 2533 To 2599, 2621 To 2880
-                                        Nsw = "Country"
-                                End Select
-                            End If
+                        '     If states = "NSW" Then
+                        '         Select Case postCode
+                        '             Case 2000 To 2239, 2250 To 2310, 2500 To 2532
+                        '                 Nsw = "Metro"
+                        '             Case 2311 To 2484, 2533 To 2599, 2621 To 2880
+                        '                 Nsw = "Country"
+                        '         End Select
+                        '     End If
 
-                            If states = "VIC" Or states = "QLD" Then
-                                states = "VIC/QLD"
-                            End IF
+                        '     If states = "VIC" Or states = "QLD" Then
+                        '         states = "VIC/QLD"
+                        '     End IF
                             
-                            Dim priceGroupId As String = GetItemData(String.Format("SELECT Id FROM PricesGroup WHERE Name ='Delivery Surcharges - {0} {1}'", states, Nsw))
-                            If String.isNullOrEmpty(priceGroupId) Then Continue For
-                            queryCharge = String.Format("SELECT TOP 1 [Cost] FROM CassetteExtra WHERE [PriceGroupId] = '{0}' AND Width >= '{1}' AND [Drop] >='{2}' ORDER BY [Drop], Width, [Cost] ASC", UCase(priceGroupId).ToString(), width, drop)
-                            Dim BaseCost As Decimal = GetItemData(queryCharge)
+                        '     Dim priceGroupId As String = GetItemData(String.Format("SELECT Id FROM PricesGroup WHERE Name ='Delivery Surcharges - {0} {1}'", states, Nsw))
+                        '     If String.isNullOrEmpty(priceGroupId) Then Continue For
+                        '     queryCharge = String.Format("SELECT TOP 1 [Cost] FROM CassetteExtra WHERE [PriceGroupId] = '{0}' AND Width >= '{1}' AND [Drop] >='{2}' ORDER BY [Drop], Width, [Cost] ASC", UCase(priceGroupId).ToString(), width, drop)
+                        '     Dim BaseCost As Decimal = GetItemData(queryCharge)
                            
-                            Dim DeliveryData As DataSet = GetListData(String.Format("SELECT * FROM OrderDetailsPrice odp INNER JOIN OrderDetails od ON odp.ItemId=od.id WHERE odp.HeaderId='{0}' AND odp.Type ='Charge' AND odp.Description='Delivery' AND od.Active='1' AND odp.ItemId <> '{1}' AND odp.Cost = {2}", headerId, itemId, BaseCost.ToString(System.Globalization.CultureInfo.InvariantCulture)))
-                            If DeliveryData.Tables(0).Rows.Count > 0 Then
-                                Count = "Second"
-                                queryCharge = String.Format("SELECT TOP 1 [Cost] * 0.5 FROM CassetteExtra WHERE [PriceGroupId] = '{0}' AND Width >= '{1}' AND [Drop] >='{2}' ORDER BY [Drop], Width, [Cost] ASC", UCase(priceGroupId).ToString(), width, drop)
-                            End If
+                        '     Dim DeliveryData As DataSet = GetListData(String.Format("SELECT * FROM OrderDetailsPrice odp INNER JOIN OrderDetails od ON odp.ItemId=od.id WHERE odp.HeaderId='{0}' AND odp.Type ='Charge' AND odp.Description='Delivery' AND od.Active='1' AND odp.ItemId <> '{1}' AND odp.Cost = {2}", headerId, itemId, BaseCost.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+                        '     If DeliveryData.Tables(0).Rows.Count > 0 Then
+                        '         Count = "Second"
+                        '         queryCharge = String.Format("SELECT TOP 1 [Cost] * 0.5 FROM CassetteExtra WHERE [PriceGroupId] = '{0}' AND Width >= '{1}' AND [Drop] >='{2}' ORDER BY [Drop], Width, [Cost] ASC", UCase(priceGroupId).ToString(), width, drop)
+                        '     End If
 
-                        End If
+                        ' End If
 
         
                         Dim chargeResult As String = GetItemData(queryCharge)
