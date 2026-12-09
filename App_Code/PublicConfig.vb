@@ -1747,7 +1747,7 @@ Public Class PublicConfig
             Dim lnm As String = thisData.Tables(0).Rows(0).Item("LinearMetre").ToString()
             Dim delivery As String = thisData.Tables(0).Rows(0).Item("OrderDelivery").ToString()
             Dim states As String = thisData.Tables(0).Rows(0).Item("CustomerState").ToString()
-            Dim postCode As Integer = thisData.Tables(0).Rows(0).Item("CustomerCode").ToString()
+            ' Dim postCode As Integer = thisData.Tables(0).Rows(0).Item("CustomerCode").ToString()
 
             Dim surchargeData As DataSet = GetListData(String.Format("SELECT * FROM Surcharges WHERE DesignId='{0}' AND BlindId='{1}' AND BlindNo = '{2}' AND Active=1 ORDER BY Id ASC", UCase(designId).ToString(), UCase(blindId).ToString(), blindNo))
             If surchargeData.Tables(0).Rows.Count > 0 Then
