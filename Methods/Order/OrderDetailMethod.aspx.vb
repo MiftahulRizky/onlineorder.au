@@ -1153,7 +1153,14 @@ Partial Class Methods_Order_OrderDetailMethod
         Try
             Dim Id As String = reader("Id").ToString()
             Dim HeaderId As String = reader("HeaderId").ToString()
-            Dim result As String = publicCfg.GetItemData(String.Format("SELECT FORMAT(Cost, 'N2', 'en-US') AS FormatRealCost FROM OrderDetailsPrice WHERE Type ='Matrix' AND Description NOT LIKE '%Under $10%' AND HeaderId = '{0}' AND ItemId = '{1}'", HeaderId, Id))
+            Dim FabricGroups As String = reader("FabricGroups").ToString()
+            Dim PriceGroupName As String = reader("PriceGroupName").ToString()
+
+            Dim AddQuery As String = "AND Description NOT LIKE '%Under $10%'"
+            If FabricGroups = "POA" OR InStr(PriceGroupName, "POA") > 0 Then
+                AddQuery = ""
+            End If
+            Dim result As String = publicCfg.GetItemData(String.Format("SELECT FORMAT(Cost, 'N2', 'en-US') AS FormatRealCost FROM OrderDetailsPrice WHERE Type ='Matrix' {2} AND HeaderId = '{0}' AND ItemId = '{1}'", HeaderId, Id, AddQuery))
 
             Return New With {.error = false, .value = result}
         Catch ex As Exception

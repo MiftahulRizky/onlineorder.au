@@ -487,6 +487,7 @@ Partial Class Methods_Order_VerticalBlindMethod
                 End If
             End If
             
+            ' Throw New Exception(PriceGroupName)
 
             Dim PriceGroupId As String = publicCfg.GetPriceGroupId(data.designid, PriceGroupName)
             If PriceGroupId = "" Then
