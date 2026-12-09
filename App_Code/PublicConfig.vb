@@ -1410,12 +1410,13 @@ Public Class PublicConfig
     ' End Sub
 
     Public Sub HitungHarga(HeaderId As String, ItemId As String)
-        Dim headerRow As DataSet = GetListData(String.Format("SELECT Delivery, StoreId, OrderType FROM OrderHeaders WHERE Id='{0}'", EscapeSql(HeaderId)))
+        Dim headerRow As DataSet = GetListData(String.Format("SELECT Delivery, DeliveryType, StoreId, OrderType FROM OrderHeaders WHERE Id='{0}'", EscapeSql(HeaderId)))
         If headerRow Is Nothing OrElse headerRow.Tables.Count = 0 OrElse headerRow.Tables(0).Rows.Count = 0 Then
             Exit Sub
         End If
 
         Dim delivery As String = headerRow.Tables(0).Rows(0).Item("Delivery").ToString()
+        Dim deliveryType As String = headerRow.Tables(0).Rows(0).Item("DeliveryType").ToString()
         Dim storeId As String = headerRow.Tables(0).Rows(0).Item("StoreId").ToString()
         Dim orderType As String = headerRow.Tables(0).Rows(0).Item("OrderType").ToString()
 
@@ -1455,7 +1456,7 @@ Public Class PublicConfig
                 HeaderId, ItemId, storeId, orderType,
                 designId, blindId, kitName, designName, blindName, bracketType,
                 priceGroupId, qty, width, drop, fabricType, tubeType, controlType,
-                slatQty, numOfPanel, sqm, lnm, delivery, coatingPrice,
+                slatQty, numOfPanel, sqm, lnm, delivery, deliveryType, coatingPrice,
                 matrixType:="Matrix",
                 includeExtendedDescriptions:=True
             )
@@ -1466,7 +1467,7 @@ Public Class PublicConfig
                 HeaderId, ItemId, storeId, orderType,
                 designId, blindId, kitName, designName, blindName, bracketType,
                 priceGroupIdB, qty, width, drop, fabricTypeB, tubeType, controlType,
-                slatQty, numOfPanel, sqm, lnm, delivery, coatingPrice,
+                slatQty, numOfPanel, sqm, lnm, delivery, deliveryType, coatingPrice,
                 matrixType:="Matrix",
                 includeExtendedDescriptions:=False
             )
@@ -1504,6 +1505,7 @@ Public Class PublicConfig
         sqm As String,
         lnm As String,
         delivery As String,
+        deliveryType As String,
         coatingPrice As String,
         matrixType As String,
         includeExtendedDescriptions As Boolean
@@ -1513,7 +1515,7 @@ Public Class PublicConfig
         Dim adjustedDelivery As String = delivery
         Dim findMetre As String = lnm
 
-        AdjustDeliveryAndSize(storeId, orderType, designName, blindName, tubeType, sqm, adjustedWidth, adjustedDrop, adjustedDelivery, findMetre)
+        AdjustDeliveryAndSize(storeId, orderType, designName, blindName, tubeType, sqm, adjustedWidth, adjustedDrop, adjustedDelivery, deliveryType, findMetre)
 
         Dim listParamCost As New List(Of Object) From {
             priceGroupId,
@@ -1601,6 +1603,7 @@ Public Class PublicConfig
         ByRef width As String,
         ByRef drop As String,
         ByRef delivery As String,
+        deliveryType As String,
         ByRef findMetre As String
     )
         If designName = "Cellular Blinds" AndAlso blindName = "Potrait" Then
@@ -1646,6 +1649,10 @@ Public Class PublicConfig
 
         If storeId = "LS-A224" Then ' #JPM Direct Pty Ltd
             delivery = "INT-PU"
+        End If
+
+        If delivery = "Delivery" AND deliveryType = "By Van" Then
+            delivery = "Pick Up"
         End If
     End Sub
 
@@ -1739,6 +1746,8 @@ Public Class PublicConfig
             Dim sqm As String = thisData.Tables(0).Rows(0).Item("SquareMetre").ToString()
             Dim lnm As String = thisData.Tables(0).Rows(0).Item("LinearMetre").ToString()
             Dim delivery As String = thisData.Tables(0).Rows(0).Item("OrderDelivery").ToString()
+            Dim states As String = thisData.Tables(0).Rows(0).Item("CustomerState").ToString()
+            Dim postCode As Integer = thisData.Tables(0).Rows(0).Item("CustomerCode").ToString()
 
             Dim surchargeData As DataSet = GetListData(String.Format("SELECT * FROM Surcharges WHERE DesignId='{0}' AND BlindId='{1}' AND BlindNo = '{2}' AND Active=1 ORDER BY Id ASC", UCase(designId).ToString(), UCase(blindId).ToString(), blindNo))
             If surchargeData.Tables(0).Rows.Count > 0 Then
@@ -1789,6 +1798,39 @@ Public Class PublicConfig
                             Dim priceGroupId As String = GetItemData(String.Format("SELECT Id FROM PricesGroup WHERE Name ='Retractable Flyscreen - {0}'", Count))
 
                             queryCharge = String.Format("SELECT TOP 1 [Cost] FROM CassetteExtra WHERE [PriceGroupId] = '{0}' AND Width >= '{1}' AND [Drop] >='{2}' ORDER BY [Drop], Width, [Cost] ASC", UCase(priceGroupId).ToString(), width, drop)
+                        End If
+
+                        If InStr(charge, "Delivery Surcharges") > 0 Then
+                            
+                            Dim Count As String = "First"
+                            Dim Nsw As String = ""
+                            width = "0"
+                            drop = "0"
+
+                            If states = "NSW" Then
+                                Select Case postCode
+                                    Case 2000 To 2239, 2250 To 2310, 2500 To 2532
+                                        Nsw = "Metro"
+                                    Case 2311 To 2484, 2533 To 2599, 2621 To 2880
+                                        Nsw = "Country"
+                                End Select
+                            End If
+
+                            If states = "VIC" Or states = "QLD" Then
+                                states = "VIC/QLD"
+                            End IF
+                            
+                            Dim priceGroupId As String = GetItemData(String.Format("SELECT Id FROM PricesGroup WHERE Name ='Delivery Surcharges - {0} {1}'", states, Nsw))
+                            If String.isNullOrEmpty(priceGroupId) Then Continue For
+                            queryCharge = String.Format("SELECT TOP 1 [Cost] FROM CassetteExtra WHERE [PriceGroupId] = '{0}' AND Width >= '{1}' AND [Drop] >='{2}' ORDER BY [Drop], Width, [Cost] ASC", UCase(priceGroupId).ToString(), width, drop)
+                            Dim BaseCost As Decimal = GetItemData(queryCharge)
+                           
+                            Dim DeliveryData As DataSet = GetListData(String.Format("SELECT * FROM OrderDetailsPrice odp INNER JOIN OrderDetails od ON odp.ItemId=od.id WHERE odp.HeaderId='{0}' AND odp.Type ='Charge' AND odp.Description='Delivery' AND od.Active='1' AND odp.ItemId <> '{1}' AND odp.Cost = {2}", headerId, itemId, BaseCost.ToString(System.Globalization.CultureInfo.InvariantCulture)))
+                            If DeliveryData.Tables(0).Rows.Count > 0 Then
+                                Count = "Second"
+                                queryCharge = String.Format("SELECT TOP 1 [Cost] * 0.5 FROM CassetteExtra WHERE [PriceGroupId] = '{0}' AND Width >= '{1}' AND [Drop] >='{2}' ORDER BY [Drop], Width, [Cost] ASC", UCase(priceGroupId).ToString(), width, drop)
+                            End If
+
                         End If
 
         

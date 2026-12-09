@@ -478,6 +478,7 @@ Partial Class Methods_Order_CreateOrderMethod
             If data.action = "edit" Then
                 IF InArray(data.ordertype, "Blinds", "Door and Window", "Furnishings") Then
                     Dim DeliveryOrder As String = publicCfg.GetItemData(String.Format("SELECT Delivery FROM OrderHeaders WHERE Id={0}", data.headerid))
+                    Dim DeliveryTypeOrder As String = publicCfg.GetItemData(String.Format("SELECT DeliveryType FROM OrderHeaders WHERE Id={0}", data.headerid))
                     Using thisConn As New SqlConnection(myConn)
                         Using myCmd As New SqlCommand("UPDATE OrderHeaders SET UserId=@UserId, StoreId=@StoreId, OrderNo=LTRIM(RTRIM(@OrderNo)), OrderCust=LTRIM(RTRIM(@OrderCust)), Delivery=@Delivery, DeliveryType=@DeliveryType, Address=@Address, OrderSourceType=@OrderSourceType, Note=@Note, Active=1 WHERE Id=@Id", thisConn)
                             myCmd.Parameters.AddWithValue("@Id", data.headerid)
@@ -497,7 +498,7 @@ Partial Class Methods_Order_CreateOrderMethod
                         End Using
                     End Using
 
-                    If Not DeliveryOrder = FinalDelivery Then
+                    If Not DeliveryOrder = FinalDelivery OR Not DeliveryTypeOrder = data.deliverytype Then
                         Using thisConn As New SqlConnection(myConn)
                             Using myCmd As New SqlCommand("SELECT Id FROM OrderDetails WHERE HeaderId=@HeaderId", thisConn)
                                 myCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
