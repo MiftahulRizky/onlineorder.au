@@ -545,8 +545,8 @@ Partial Class Methods_Order_OrderDetailMethod
             Dim HeaderDataCount As Integer = HeaderData.Tables(0).Rows.Count
 
             
-            
             Dim Deposit As Boolean = IsOrderSendingActive(headerid, "Deposit")
+            Dim hasPendingPoa As Boolean = False
             Dim StatusAdditional As String = publicCfg.GetItemData(String.Format("SELECT StatusAdditional FROM OrderHeaders WHERE Id={0}", headerid))
             
             Dim detailData As DataSet = publicCfg.GetListData(String.Format("SELECT Id, UniqueId, DesignName, BracketType, CustomerId, FabricGroups FROM view_details WHERE HeaderId='{0}' AND Active=1 ORDER BY Id ASC", headerid))
@@ -560,35 +560,12 @@ Partial Class Methods_Order_OrderDetailMethod
                     Dim FabricGroups As String = detailData.Tables(0).Rows(i).Item("FabricGroups").ToString()
 
                     If FabricGroups = "POA" Then
-                        Dim Poa As Integer = publicCfg.GetItemData(String.Format("SELECT Poa FROM OrderDetailsPrice where HeaderId={0} AND ItemId={1}", headerid, Id))
+                        Dim Poa As Integer = publicCfg.GetItemData(String.Format("SELECT COALESCE(Poa, 0) FROM OrderDetailsPrice WHERE HeaderId={0} AND ItemId={1} AND Type = 'Matrix'", headerid, Id))
+
                         If Poa = 0 Then
-                            StatusAdditional = "On Hold - Pending Price Approval"
-                            Using thisConn As New SqlConnection(myConn)
-                                Using myCmd As New SqlCommand("UPDATE OrderHeaders SET StatusAdditional=@StatusAdditional WHERE Id = @Id")
-                                    myCmd.Parameters.AddWithValue("@Id", headerid)
-                                    myCmd.Parameters.AddWithValue("@StatusAdditional", StatusAdditional)
-                                    myCmd.Connection = thisConn
-                                    thisConn.Open()
-                                    myCmd.ExecuteNonQuery()
-                                    thisConn.Close()
-                                End Using
-                            End Using
-                        End If
-                        If Poa > 0  Then
-                            StatusAdditional = ""
-                            Using thisConn As New SqlConnection(myConn)
-                                Using myCmd As New SqlCommand("UPDATE OrderHeaders SET StatusAdditional=@StatusAdditional WHERE Id = @Id")
-                                    myCmd.Parameters.AddWithValue("@Id", headerid)
-                                    myCmd.Parameters.AddWithValue("@StatusAdditional", StatusAdditional)
-                                    myCmd.Connection = thisConn
-                                    thisConn.Open()
-                                    myCmd.ExecuteNonQuery()
-                                    thisConn.Close()
-                                End Using
-                            End Using
+                            hasPendingPoa = True
                         End If
                     End If
-
                     Dim TotalBlind As Integer = publicCfg.GetItemData("SELECT COUNT(*) FROM view_details WHERE UniqueId = '" + UniqueId + "' AND Active = 1")
                     If DesignName = "Roller Blinds" or DesignName = "Global Roller Blinds" Then
 
@@ -624,6 +601,17 @@ Partial Class Methods_Order_OrderDetailMethod
                         textSwall =""
                     End If
                 Next
+
+                StatusAdditional = If(hasPendingPoa, "On Hold - Pending Price Approval", "")
+                Using thisConn As New SqlConnection(myConn)
+                    Using myCmd As New SqlCommand("UPDATE OrderHeaders SET StatusAdditional = @StatusAdditional WHERE Id = @Id", thisConn)
+                        myCmd.Parameters.Add("@StatusAdditional", SqlDbType.VarChar, 100).Value = StatusAdditional
+                        myCmd.Parameters.Add("@Id", SqlDbType.Int).Value = Convert.ToInt32(headerid)
+
+                        thisConn.Open()
+                        myCmd.ExecuteNonQuery()
+                    End Using
+                End Using
             End If
 
             If status = "New Order" Then
