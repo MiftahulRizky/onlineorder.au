@@ -3265,8 +3265,20 @@ Partial Class Methods_Order_OrderDetailMethod
 
             Dim BasePriceSlat As Object = FindBasePriceVerticalSlat(data.headerid)
             If BasePriceSlat.error Then Throw New Exception(BasePriceSlat.error.message)
-            Dim ChangeSlat As object = ChangePricingVerticalSlat(data.headerid, BasePriceSlat.val)
-            If ChangeSlat.error Then Throw New Exception(ChangeSlat.message)
+
+            Dim Query As String = "UPDATE odp SET odp.Description = odp.Description + ' Under $10' FROM OrderDetailsPrice odp INNER JOIN OrderDetails od ON od.Id=odp.ItemId WHERE odp.HeaderId=@HeaderId AND odp.Type='Matrix' AND odp.Description LIKE '%Vertical Slat Only%' AND od.Active=1"
+            If CInt(BasePriceSlat.val) >= 10 Then
+                Query = "UPDATE odp SET odp.Description = REPLACE(odp.Description, ' Under $10', '') FROM OrderDetailsPrice odp INNER JOIN OrderDetails od ON od.Id=odp.ItemId WHERE odp.HeaderId=@HeaderId AND odp.Type='Matrix' AND odp.Description LIKE '%Vertical Slat Only%' AND od.Active=1"
+            End if
+            Using thisConn As New SqlConnection(myConn)
+                Using myCmd As New SqlCommand(Query, thisConn)
+                    myCmd.Parameters.AddWithValue("@HeaderId", data.headerid)
+                    myCmd.Connection = thisConn
+                    thisConn.Open()
+                    myCmd.ExecuteNonQuery()
+                    thisConn.Close()
+                End Using
+            End Using
 
 
             
