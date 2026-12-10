@@ -1843,7 +1843,7 @@ Partial Class Methods_Order_OrderDetailMethod
             ' Dim Amount As String = publicCfg.GetItemData(String.Format("SELECT SUM((odp.Cost*odp.Qty) - (odp.Discount + odp.DiscountB + odp.DiscountC)) FROM OrderDetailsPrice odp INNER JOIN OrderDetails od ON od.Id=odp.ItemId WHERE odp.HeaderId='{0}' AND odp.Type='Matrix' AND odp.Description LIKE '%Slat Only%' AND od.Active=1", headerid))
             Dim Amount As String = publicCfg.GetItemData(String.Format("SELECT SUM(odp.Cost*odp.Qty) FROM OrderDetailsPrice odp INNER JOIN OrderDetails od ON od.Id=odp.ItemId WHERE odp.HeaderId='{0}' AND odp.Type='Matrix' AND odp.Description LIKE '%Slat Only%' AND od.Active=1", headerid))
 
-            if Amount = "" Then
+            If String.IsNullOrEmpty(Amount) Then
                 Amount = "0"
             End If
 
@@ -3262,6 +3262,13 @@ Partial Class Methods_Order_OrderDetailMethod
 
             Dim dataLog As Object() = {data.headerid, data.itemid, OrderType, data.loginid, "Override Pricing"}
             orderCfg.Log_Orders(dataLog)
+
+            Dim BasePriceSlat As Object = FindBasePriceVerticalSlat(data.headerid)
+            If BasePriceSlat.error Then Throw New Exception(BasePriceSlat.error.message)
+            Dim ChangeSlat As object = ChangePricingVerticalSlat(data.headerid, BasePriceSlat.val)
+            If ChangeSlat.error Then Throw New Exception(ChangeSlat.message)
+
+
             
             Return New With { .success = true, .message = "Pricing has been updated successfully."}
         Catch ex As Exception
