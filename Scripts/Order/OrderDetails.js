@@ -2040,8 +2040,9 @@ const displayElOverall = (header, detail) => {
         toggleShow(btnEl.btnReloadPricing, true);
       }
       toggleShow(divEl.divOrderSending, true);
-      toggleShow(btnEl.btnInternalNote, true);
       toggleShow(divEl.divInternalNote, true);
+      toggleShow(btnEl.btnInternalNote, true);
+      toggleShow(btnEl.btnAddStatus, true);
     }
 
     // --- LOGIKA PERMISSION UNTUK CUSTOMER ---
