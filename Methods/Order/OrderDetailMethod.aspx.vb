@@ -634,11 +634,12 @@ Partial Class Methods_Order_OrderDetailMethod
                     Dim Rows As DataRow = HeaderData.Tables(0).Rows(j)
                     Dim CustomerId As String = Rows("StoreId").ToString()
                     Dim Address As String = Rows("Address").ToString()
+                    Dim Delivery As String = Rows("Delivery").ToString()
                     Dim isJPM As Boolean = CustomerId = "LS-A224"
                     Dim isAdmin As Boolean = rolename = "Administrator"
                     Dim isPpicDeCs As Boolean =  InArray(rolename,   "PPIC & DE", "Data Entry", "Customer Service")
 
-                    If isJPM AND String.IsNullOrEmpty(Address) Then
+                    If isJPM AndAlso String.IsNullOrEmpty(Address) AndAlso Delivery = "Delivery" Then
                         If isAdmin Or isPpicDeCs Then
                             Action = "Yes"
                             If Not String.IsNullOrEmpty(textSwall) Then
