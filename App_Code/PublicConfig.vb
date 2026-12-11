@@ -1733,6 +1733,7 @@ Public Class PublicConfig
         Dim thisData As DataSet = GetListData("SELECT * FROM view_details WHERE Id='" + itemId + "' AND Active=1")
 
         Dim surcharge As Decimal = 0.00
+        Dim customDiscount As Decimal = 0.00
 
         If thisData.Tables(0).Rows.Count > 0 Then
             Dim qty As String = thisData.Tables(0).Rows(0).Item("Qty").ToString()
@@ -1845,25 +1846,10 @@ Public Class PublicConfig
 
                         
                         
-                        Dim checkDiscount As DataSet = GetListData("SELECT * FROM CustomDiscounts WHERE DesignId='" + UCase(designId).ToString() + "' AND BlindId='" + blindId + "' AND BlindNo = '" + blindNo + "' AND Type='" + type + "' AND Active=1 ORDER BY Id ASC")
-                        Dim customDiscount As Decimal = 0.00
-                        If checkDiscount.Tables(0).Rows.Count > 0 Then
-                            For j As Integer = 0 To checkDiscount.Tables(0).Rows.Count - 1
-                                Dim FormulaCustomDiscount As String = checkDiscount.Tables(0).Rows(j).Item("Formula").ToString()
-                                Dim CustomDiscountName As String = checkDiscount.Tables(0).Rows(j).Item("Name").ToString()
-                                If formula = FormulaCustomDiscount Then
-                                    customDiscount = HitungCustomDiscount(headerId, itemId, thisCharge, type)
-                                Else
-                                    If CustomDiscountName = "SBS/ACCENT 15%" Then
-                                        customDiscount = HitungCustomDiscount(headerId, itemId, thisCharge, type)
-                                    End If
-                                End If
-                            Next
-                        End If
-
-                        If InArray(fieldName, "BracketType", "BottomType") Then
-                            customDiscount = 0
-                        End If
+                        customDiscount = HitungCustomDiscount(headerId, itemId, thisCharge, type)
+                        ' If InArray(fieldName, "BracketType", "BottomType") Then
+                        '     customDiscount = 0
+                        ' End If
 
                         Dim ListParam As New List(Of Object) From {
                             headerId,
@@ -1883,7 +1869,7 @@ Public Class PublicConfig
                     If InStr(description, "Tracking & Interlock") > 0 OR InStr(description, "Powder Coating") > 0 Then
                         surcharge = surcharge + 0 '#bypass agar tidak di jumlahkan ke pricing item
                     Else
-                        surcharge = surcharge + thisCharge
+                        surcharge = (surcharge + thisCharge) - customDiscount
                     End If
                 Next
             End If
