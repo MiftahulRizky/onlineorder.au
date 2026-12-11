@@ -3381,7 +3381,7 @@ Partial Class Methods_Order_OrderDetailMethod
                                 ThisCost += String.Format("<br/> {0}", FinalCost.ToString("C", New CultureInfo("en-US")))
                                 If Type = "Matrix" Then
                                     ThisDiscB = DiscountB.ToString("C", New CultureInfo("en-US"))
-                                    ElDisc += String.Format("<button type='button' class='border-0 bg-transparent' data-bs-container='body' data-bs-toggle='popover' data-bs-trigger='hover focus' data-bs-placement='bottom' data-bs-content='Discount in {0}%'>{1}</button>", DiscountInPercentB.ToString("0.##"), ThisDiscB)
+                                    ElDisc += String.Format("<br/> <button type='button' class='border-0 bg-transparent' data-bs-container='body' data-bs-toggle='popover' data-bs-trigger='hover focus' data-bs-placement='bottom' data-bs-content='Discount in {0}%'>{1}</button>", DiscountInPercentB.ToString("0.##"), ThisDiscB)
                                 End If
                             End If
 
