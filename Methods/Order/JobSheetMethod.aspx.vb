@@ -5426,7 +5426,7 @@ Partial Class Methods_Order_JobSheetMethod
         Dim Address As String = publicCfg.GetItemData(String.Format("SELECT Address FROM OrderHeaders WHERE Id = '{0}'", HeaderId))
         Dim CenterInfo As String = ""
         Dim WidthCenterInfo As String = "auto"
-        Dim WidthHeaderLeft As String = "350px"
+        Dim WidthHeaderLeft As String = "300px"
         If Zone = "Delivery" AND ZoneType = "COD/GTA" Then
             CenterInfo = "ACCOUNTS"
             WidthCenterInfo = "150px"
@@ -5453,7 +5453,7 @@ Partial Class Methods_Order_JobSheetMethod
 
                 '#Heading Center This Only
                 result+= String.Format("<th style='font-family: Inter, sans-serif; text-align: center; font-size: 23px; width: {0};' rowspan='6'>{1}</th>", WidthCenterInfo, CenterInfo)
-                result+= "<th style='font-family: Impact, sans-serif; text-align: center; font-size: 35px; width: auto;' rowspan='6'>" & ReportIcon & "</th>"
+                result+= String.Format("<th style='font-family: Impact, sans-serif; text-align: center; font-size: 35px; width: {0};' rowspan='6'>{1}</th>","auto", ReportIcon)
 
                 '#heading Right
                 ' result+= "<th style=' text-align: left; width: 80px; font-size: 15px; padding-bottom: 5px;'>Job No</th>"
@@ -16363,7 +16363,7 @@ Partial Class Methods_Order_JobSheetMethod
         For i As Integer = 0 To inBlindSize.Length - 1
             If inBlindSize(i) = "1" OR inBlindSize(i).ToLower() = "true" Then
                 inBlindSize(i) = "Blind Size"
-            ElseIf inBlindSize(i) = "2" OR inBlindSize(i).ToLower() = "false" Then
+            ElseIf inBlindSize(i) = "0" OR inBlindSize(i).ToLower() = "false" Then
                 inBlindSize(i) = "Slat Size"
             Else
                 inBlindSize(i) = ""
@@ -16456,16 +16456,16 @@ Partial Class Methods_Order_JobSheetMethod
                 result+= tdDetRight & inCarrier(5) & tdDetEnd
             result+= trDetEnd
 
-            '#
-            result+= trDetStart
-                result+= tdTitleStart & "Spacer (mm)" & tdDetEnd
-                result+= tdDetStart & inSpacer(0) & tdDetEnd
-                result+= tdDetStart & inSpacer(1) & tdDetEnd
-                result+= tdDetStart & inSpacer(2) & tdDetEnd
-                result+= tdDetStart & inSpacer(3) & tdDetEnd
-                result+= tdDetStart & inSpacer(4) & tdDetEnd
-                result+= tdDetRight & inSpacer(5) & tdDetEnd
-            result+= trDetEnd
+            ' '#
+            ' result+= trDetStart
+            '     result+= tdTitleStart & "Spacer (mm)" & tdDetEnd
+            '     result+= tdDetStart & inSpacer(0) & tdDetEnd
+            '     result+= tdDetStart & inSpacer(1) & tdDetEnd
+            '     result+= tdDetStart & inSpacer(2) & tdDetEnd
+            '     result+= tdDetStart & inSpacer(3) & tdDetEnd
+            '     result+= tdDetStart & inSpacer(4) & tdDetEnd
+            '     result+= tdDetRight & inSpacer(5) & tdDetEnd
+            ' result+= trDetEnd
 
             '#
             result+= trDetStart
