@@ -83,8 +83,17 @@ document.querySelectorAll(".form-control, .form-select").forEach((el) => {
 
     if (e.target.id === "fabrictype") {
       const fabrictype = e.target.value;
-      const tubetype = document.getElementById("tubetype").value;
+      const fabricname = e.target.selectedOptions[0].dataset.name;
+      const tubetype = getById("tubetype").value;
+      const divInsertInTrack = getById("divInsertInTrack");
+      divInsertInTrack.classList.add("d-none");
       await bindFabricLength(DESIGNID, tubetype, fabrictype);
+      if (["Fairline", "Javaline", "Phoenixline"].includes(tubetype)) {
+        divInsertInTrack.classList.remove("d-none");
+      }
+      if (fabricname === "Karma BO") {
+        divInsertInTrack.classList.add("d-none");
+      }
     }
 
     if (e.target.id === "fabriclength") {
@@ -1336,6 +1345,10 @@ const handlerElementVisibility = async (
         divWandCustomLength.classList.remove("d-none");
       } else {
         divWandCustomLength.classList.add("d-none");
+      }
+
+      if (item.FabricType === "Karma BO") {
+        divInsertInTrack.classList.add("d-none");
       }
     }
 
