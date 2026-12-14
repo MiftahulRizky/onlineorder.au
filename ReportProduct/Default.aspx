@@ -31,8 +31,13 @@
                                     </select>
                                 </div>
                                 <div class="col-lg-12 mb-2">
-                                    <label for="fined" class="form-label text-capitalize" id="finedLabel">Fined</label>
+                                    <label for="fined" class="form-label text-capitalize" id="lblFined">Fined</label>
                                     <select class="form-select" id="fined" name="fined">
+                                    </select>
+                                </div>
+                                <div class="col-lg-12 mb-2" id="divFinedType">
+                                    <label for="finedtype" class="form-label text-capitalize" id="lblFinedType">Product Type</label>
+                                    <select class="form-select" id="finedtype" name="finedtype">
                                     </select>
                                 </div>
                                 <div class="col-lg-12 mb-2">
@@ -61,14 +66,15 @@
 
                 <div class="col-lg-8 col-md-8 col-sm-8">
                     <div class="card">
-                        <div class="card-header">
+                        <div class="card-header justify-content-between">
                             <h3 class="card-title">Result</h3>
+                             <button type="button" class="btn btn-success" id="btnGeneratePDF">Generate PDF Report</button>
                         </div>
                         <div class="card-body" id="cardResult">
                           
                         </div>
                         <div class="card-footer text-center">
-                            <button type="button" class="btn btn-success" id="btnGeneratePDF">Generate PDF Report</button>
+                           
                         </div>
                     </div>
                 </div>

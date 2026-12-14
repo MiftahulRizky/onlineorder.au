@@ -478,6 +478,26 @@ Partial Class Methods_Order_DoorMethod
                         If num < 1 Then
                             Return New ErrorResponse With { .error = New ErrorDetail With { .message = item.name & " Drop 1 must be greater than 0", .field = "extras"}}
                         End If
+
+                        If String.IsNullOrWhiteSpace(item.drop2) Then
+                            Return New ErrorResponse With { .error = New ErrorDetail With { .message = item.name & " Drop 2 is required", .field = "extras"}}
+                        End If
+                        If Not Decimal.TryParse(item.drop2, num) Then
+                            Return New ErrorResponse With { .error = New ErrorDetail With { .message = item.name & " Drop 2 must be numeric", .field = "extras"}}
+                        End If
+                        If num < 1 Then
+                            Return New ErrorResponse With { .error = New ErrorDetail With { .message = item.name & " Drop 2 must be greater than 0", .field = "extras"}}
+                        End If
+
+                        If String.IsNullOrWhiteSpace(item.topWidth) Then
+                            Return New ErrorResponse With { .error = New ErrorDetail With { .message = item.name & " Top Width is required", .field = "extras"}}
+                        End If
+                        If Not Decimal.TryParse(item.topWidth, num) Then
+                            Return New ErrorResponse With { .error = New ErrorDetail With { .message = item.name & " Top Width must be numeric", .field = "extras"}}
+                        End If
+                        If num < 1 Then
+                            Return New ErrorResponse With { .error = New ErrorDetail With { .message = item.name & " Top Width must be greater than 0", .field = "extras"}}
+                        End If
                     End If
                 Next
             End If
