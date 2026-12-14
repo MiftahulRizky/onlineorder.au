@@ -15926,6 +15926,22 @@ Partial Class Methods_Order_JobSheetMethod
             inFabricQty(i) = GetJsonValue(inFabricQty(i))
         Next
 
+         Dim inBlindSize As String() = {
+            currentData("Line1").ToString(),
+            currentData("Line2").ToString(),
+            currentData("Line3").ToString(),
+            currentData("Line4").ToString(),
+            currentData("Line5").ToString(),
+            currentData("Line6").ToString()
+        }
+        For i As Integer = 0 To inBlindSize.Length - 1
+            If Not String.IsNullOrEmpty(inBlindSize(i)) Then
+                inBlindSize(i) = "Slat Size"
+            Else
+                inBlindSize(i) = ""
+            End If
+        Next
+
         Dim TotalBlind As Integer = If(IsDBNull(currentData("Qty1")), 0, Convert.ToInt32(currentData("Qty1"))) + If(IsDBNull(currentData("Qty2")), 0, Convert.ToInt32(currentData("Qty2"))) + If(IsDBNull(currentData("Qty3")), 0, Convert.ToInt32(currentData("Qty3"))) + If(IsDBNull(currentData("Qty4")), 0, Convert.ToInt32(currentData("Qty4"))) + If(IsDBNull(currentData("Qty5")), 0, Convert.ToInt32(currentData("Qty5"))) + If(IsDBNull(currentData("Qty6")), 0, Convert.ToInt32(currentData("Qty6")))
         
         '#Line Option
