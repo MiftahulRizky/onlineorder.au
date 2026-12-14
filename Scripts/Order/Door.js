@@ -1033,98 +1033,175 @@ const nextUid = () => `ext_${++uidCounter}_${Date.now()}`;
 const bindExtras = (blindname, tubetype, controlname) => {
   if (!blindname) return;
   let list = [];
+  const isBasicDoor = blindname === "Basic Door";
+  const isSafetyDoor = blindname === "Safety Door";
+  const isSecurityDoor = blindname === "Security Door";
+  const isHinged = controlname === "Hinged Door";
+  const isSliding = controlname === "Sliding Door";
 
-  if (["Basic Door", "Safety Door", "Security Door"].includes(blindname)) {
-    if (!["SSS"].includes(tubetype)) {
-      if (["Sliding Door", "Hinged Door", "N/A"].includes(controlname)) {
-        if (["Hinged Door"].includes(controlname)) {
-          list.push({ name: "Push to Go", unit: "Qty" });
-        }
-        list.push(
-          { name: "Closer Hingled", unit: "Qty" },
-          { name: "Bug Seal with Short Fur", unit: "mm" },
-          { name: "Bug Seal with Long Fur", unit: "mm" },
-          { name: "Bead Stop", unit: "mm" },
-          { name: "Magnetic Sliding Latch", unit: "Qty" },
-          { name: "Latch - Hinged", unit: "Qty" },
-          { name: "Lock - Hinged", unit: "Qty" },
-          { name: "Lock - Sliding", unit: "Qty" },
-          { name: "Barrel Lock with Keys", unit: "Qty" },
-          { name: "Barrel (Short) Lock with Keys", unit: "Qty" },
-          { name: "Triple Lock Upgrade", unit: "Qty" },
-          { name: "Bolt Patio Lockable", unit: "Qty" },
-          { name: "Doggie Door - Perspex (190mm x 240mm)", unit: "Qty" },
-          { name: "Doggie Door - Perspex (225mm x 350mm)", unit: "Qty" },
-          { name: "Doggie Door - Perspex (260mm x 400mm)", unit: "Qty" },
-          { name: "Mesh Magic Restorer", unit: "Qty" },
-          { name: "Striker Plate Extension", unit: "Qty" },
-          { name: "Hinge", unit: "Qty" },
-          { name: "Wheels, Standard", unit: "Qty" },
-          { name: "Wheels, Security", unit: "Qty" },
-          { name: "Track - Pip (ST11)", unit: "mm" },
-          { name: "Track - U Channel (20x25x20)", unit: "mm" },
-          { name: "Track - J (HD1) - 20mm x 13mm", unit: "mm" },
-          { name: "Track - W (ST8) - 25mm x 25mm", unit: "mm" },
-          { name: "Track - H Offset (ST4) - 28mm x 28mm", unit: "mm" },
-          { name: "Jamb Adaptor - Standard Leg", unit: "mm" },
-          { name: "Jamb Adaptor  - Long Leg", unit: "mm" },
-          { name: "Interlock Type 1 (offset 3 mm)", unit: "mm" },
-          { name: "Interlock Type 2 (offset 5 mm)", unit: "mm" },
-          { name: "Interlock Type 3 (flat)", unit: "mm" },
-          { name: "Interlock Type 4 (F)", unit: "mm" },
-          { name: "Angle 25 x 50mm", unit: "mm" },
-          { name: "Angle 20 x 40mm", unit: "mm" },
-          { name: "Angle 20 x 25mm", unit: "mm" },
-          { name: "Angle 12 x 25mm", unit: "mm" },
-          { name: "Angle 12 x 20mm", unit: "mm" },
-          { name: "Angle 12 x 12mm", unit: "mm" },
-          { name: "J Bead ", unit: "mm" },
-          { name: "Packer Hinged - Aluminium 1mm or 2mm", unit: "Qty" },
-          { name: "Packer Hinged - Plastic 2mm or 4mm", unit: "Qty" },
-        );
-      }
-    }
+  // if (["Basic Door", "Safety Door", "Security Door"].includes(blindname)) {
+  //   if (!["SSS"].includes(tubetype)) {
+  //     if (["Sliding Door", "Hinged Door", "N/A"].includes(controlname)) {
+  //       if (["Hinged Door"].includes(controlname)) {
+  //         list.push({ name: "Push to Go", unit: "Qty" });
+  //       }
+  //       list.push(
+  //         { name: "Closer Hingled", unit: "Qty" },
+  //         { name: "Bug Seal with Short Fur", unit: "mm" },
+  //         { name: "Bug Seal with Long Fur", unit: "mm" },
+  //         { name: "Bead Stop", unit: "mm" },
+  //         { name: "Magnetic Sliding Latch", unit: "Qty" },
+  //         { name: "Latch - Hinged", unit: "Qty" },
+  //         { name: "Lock - Hinged", unit: "Qty" },
+  //         { name: "Lock - Sliding", unit: "Qty" },
+  //         { name: "Barrel Lock with Keys", unit: "Qty" },
+  //         { name: "Barrel (Short) Lock with Keys", unit: "Qty" },
+  //         { name: "Triple Lock Upgrade", unit: "Qty" },
+  //         { name: "Bolt Patio Lockable", unit: "Qty" },
+  //         { name: "Doggie Door - Perspex (190mm x 240mm)", unit: "Qty" },
+  //         { name: "Doggie Door - Perspex (225mm x 350mm)", unit: "Qty" },
+  //         { name: "Doggie Door - Perspex (260mm x 400mm)", unit: "Qty" },
+  //         { name: "Mesh Magic Restorer", unit: "Qty" },
+  //         { name: "Striker Plate Extension", unit: "Qty" },
+  //         { name: "Hinge", unit: "Qty" },
+  //         { name: "Wheels, Standard", unit: "Qty" },
+  //         { name: "Wheels, Security", unit: "Qty" },
+  //         { name: "Track - Pip (ST11)", unit: "mm" },
+  //         { name: "Track - U Channel (20x25x20)", unit: "mm" },
+  //         { name: "Track - J (HD1) - 20mm x 13mm", unit: "mm" },
+  //         { name: "Track - W (ST8) - 25mm x 25mm", unit: "mm" },
+  //         { name: "Track - H Offset (ST4) - 28mm x 28mm", unit: "mm" },
+  //         { name: "Jamb Adaptor - Standard Leg", unit: "mm" },
+  //         { name: "Jamb Adaptor  - Long Leg", unit: "mm" },
+  //         { name: "Interlock Type 1 (offset 3 mm)", unit: "mm" },
+  //         { name: "Interlock Type 2 (offset 5 mm)", unit: "mm" },
+  //         { name: "Interlock Type 3 (flat)", unit: "mm" },
+  //         { name: "Interlock Type 4 (F)", unit: "mm" },
+  //         { name: "Angle 25 x 50mm", unit: "mm" },
+  //         { name: "Angle 20 x 40mm", unit: "mm" },
+  //         { name: "Angle 20 x 25mm", unit: "mm" },
+  //         { name: "Angle 12 x 25mm", unit: "mm" },
+  //         { name: "Angle 12 x 20mm", unit: "mm" },
+  //         { name: "Angle 12 x 12mm", unit: "mm" },
+  //         { name: "J Bead ", unit: "mm" },
+  //         { name: "Packer Hinged - Aluminium 1mm or 2mm", unit: "Qty" },
+  //         { name: "Packer Hinged - Plastic 2mm or 4mm", unit: "Qty" },
+  //       );
+  //     }
+  //   }
+  // }
+
+  // if (["Security Door"].includes(blindname)) {
+  //   if (["SSS"].includes(tubetype)) {
+  //     if (["Sliding Door", "Hinged Door"].includes(controlname)) {
+  //       if (["Hinged Door"].includes(controlname)) {
+  //         list.push({ name: "Push to Go", unit: "Qty" });
+  //       }
+  //       list.push(
+  //         { name: "Closer Hingled", unit: "Qty" },
+  //         { name: "Bug Seal with Short Fur", unit: "mm" },
+  //         { name: "Bug Seal with Long Fur", unit: "mm" },
+  //         { name: "Bead Stop", unit: "mm" },
+  //         { name: "Bolt Patio Lockable", unit: "Qty" },
+  //         { name: "Doggie Door - Perspex (190mm x 240mm)", unit: "Qty" },
+  //         { name: "Doggie Door - Perspex (225mm x 350mm)", unit: "Qty" },
+  //         { name: "Doggie Door - Perspex (260mm x 400mm)", unit: "Qty" },
+  //         { name: "Mesh Magic Restorer", unit: "Qty" },
+  //         { name: "Striker Plate Extension", unit: "Qty" },
+  //         { name: "Track - Pip (ST11)", unit: "mm" },
+  //         { name: "Track - U Channel (20x25x20)", unit: "mm" },
+  //         { name: "Track - J (HD1) - 20mm x 13mm", unit: "mm" },
+  //         { name: "Track - W (ST8) - 25mm x 25mm", unit: "mm" },
+  //         { name: "Track - H Offset (ST4) - 28mm x 28mm", unit: "mm" },
+  //         { name: "Jamb Adaptor - Standard Leg", unit: "mm" },
+  //         { name: "Jamb Adaptor  - Long Leg", unit: "mm" },
+  //         { name: "Interlock Type 1 (offset 3 mm)", unit: "mm" },
+  //         { name: "Interlock Type 2 (offset 5 mm)", unit: "mm" },
+  //         { name: "Interlock Type 3 (flat)", unit: "mm" },
+  //         { name: "Interlock Type 4 (F)", unit: "mm" },
+  //         { name: "Angle 25 x 50mm", unit: "mm" },
+  //         { name: "Angle 20 x 40mm", unit: "mm" },
+  //         { name: "Angle 20 x 25mm", unit: "mm" },
+  //         { name: "Angle 12 x 25mm", unit: "mm" },
+  //         { name: "Angle 12 x 20mm", unit: "mm" },
+  //         { name: "Angle 12 x 12mm", unit: "mm" },
+  //         { name: "Packer Hinged - Aluminium 1mm or 2mm", unit: "Qty" },
+  //         { name: "Packer Hinged - Plastic 2mm or 4mm", unit: "Qty" },
+  //       );
+  //     }
+  //   }
+  // }
+
+  list.push(
+    { name: "Closer Hingled", unit: "Qty" },
+    { name: "Bug Seal with Short Fur", unit: "mm" },
+    { name: "Bug Seal with Long Fur", unit: "mm" },
+    { name: "Bead Stop", unit: "mm" },
+    { name: "Triple Lock Upgrade", unit: "Qty" },
+    { name: "Bolt Patio Lockable", unit: "Qty" },
+    { name: "Doggie Door - Perspex (190mm x 240mm)", unit: "Qty" },
+    { name: "Doggie Door - Perspex (225mm x 350mm)", unit: "Qty" },
+    { name: "Doggie Door - Perspex (260mm x 400mm)", unit: "Qty" },
+    { name: "Mesh Magic Restorer", unit: "Qty" },
+    { name: "Angle 25 x 50mm", unit: "mm" },
+    { name: "Angle 20 x 40mm", unit: "mm" },
+    { name: "Angle 20 x 25mm", unit: "mm" },
+    { name: "Angle 12 x 25mm", unit: "mm" },
+    { name: "Angle 12 x 20mm", unit: "mm" },
+    { name: "Angle 12 x 12mm", unit: "mm" },
+    { name: "Packer Hinged - Aluminium 1mm or 2mm", unit: "Qty" },
+    { name: "Packer Hinged - Plastic 2mm or 4mm", unit: "Qty" },
+  );
+
+  if (isBasicDoor) {
+    list.push(
+      { name: "Magnetic Sliding Latch", unit: "Qty" },
+      { name: "Latch - Hinged", unit: "Qty" },
+      { name: "Wheels, Standard", unit: "Qty" },
+      { name: "J Bead ", unit: "mm" },
+    );
   }
 
-  if (["Security Door"].includes(blindname)) {
-    if (["SSS"].includes(tubetype)) {
-      if (["Sliding Door", "Hinged Door"].includes(controlname)) {
-        if (["Hinged Door"].includes(controlname)) {
-          list.push({ name: "Push to Go", unit: "Qty" });
-        }
-        list.push(
-          { name: "Closer Hingled", unit: "Qty" },
-          { name: "Bug Seal with Short Fur", unit: "mm" },
-          { name: "Bug Seal with Long Fur", unit: "mm" },
-          { name: "Bead Stop", unit: "mm" },
-          { name: "Bolt Patio Lockable", unit: "Qty" },
-          { name: "Doggie Door - Perspex (190mm x 240mm)", unit: "Qty" },
-          { name: "Doggie Door - Perspex (225mm x 350mm)", unit: "Qty" },
-          { name: "Doggie Door - Perspex (260mm x 400mm)", unit: "Qty" },
-          { name: "Mesh Magic Restorer", unit: "Qty" },
-          { name: "Striker Plate Extension", unit: "Qty" },
-          { name: "Track - Pip (ST11)", unit: "mm" },
-          { name: "Track - U Channel (20x25x20)", unit: "mm" },
-          { name: "Track - J (HD1) - 20mm x 13mm", unit: "mm" },
-          { name: "Track - W (ST8) - 25mm x 25mm", unit: "mm" },
-          { name: "Track - H Offset (ST4) - 28mm x 28mm", unit: "mm" },
-          { name: "Jamb Adaptor - Standard Leg", unit: "mm" },
-          { name: "Jamb Adaptor  - Long Leg", unit: "mm" },
-          { name: "Interlock Type 1 (offset 3 mm)", unit: "mm" },
-          { name: "Interlock Type 2 (offset 5 mm)", unit: "mm" },
-          { name: "Interlock Type 3 (flat)", unit: "mm" },
-          { name: "Interlock Type 4 (F)", unit: "mm" },
-          { name: "Angle 25 x 50mm", unit: "mm" },
-          { name: "Angle 20 x 40mm", unit: "mm" },
-          { name: "Angle 20 x 25mm", unit: "mm" },
-          { name: "Angle 12 x 25mm", unit: "mm" },
-          { name: "Angle 12 x 20mm", unit: "mm" },
-          { name: "Angle 12 x 12mm", unit: "mm" },
-          { name: "Packer Hinged - Aluminium 1mm or 2mm", unit: "Qty" },
-          { name: "Packer Hinged - Plastic 2mm or 4mm", unit: "Qty" },
-        );
-      }
-    }
+  if (isSafetyDoor) {
+    list.push(
+      { name: "Lock - Hinged", unit: "Qty" },
+      { name: "Lock - Sliding", unit: "Qty" },
+      { name: "Barrel (Short) Lock with Keys", unit: "Qty" },
+      { name: "Striker Plate Extension", unit: "Qty" },
+      { name: "Wheels, Standard", unit: "Qty" },
+      { name: "J Bead ", unit: "mm" },
+    );
+  }
+
+  if (isSecurityDoor) {
+    list.push(
+      { name: "Lock - Hinged", unit: "Qty" },
+      { name: "Lock - Sliding", unit: "Qty" },
+      { name: "Barrel Lock with Keys", unit: "Qty" },
+      { name: "Triple Lock Upgrade", unit: "Qty" },
+      { name: "Striker Plate Extension", unit: "Qty" },
+      { name: "Wheels, Security", unit: "Qty" },
+    );
+  }
+
+  if (isHinged) {
+    list.push({ name: "Hinge", unit: "Qty" });
+  }
+
+  if (isSliding) {
+    list.push(
+      { name: "Track - Pip (ST11)", unit: "mm" },
+      { name: "Track - U Channel (20x25x20)", unit: "mm" },
+      { name: "Track - J (HD1) - 20mm x 13mm", unit: "mm" },
+      { name: "Track - W (ST8) - 25mm x 25mm", unit: "mm" },
+      { name: "Track - H Offset (ST4) - 28mm x 28mm", unit: "mm" },
+      { name: "Jamb Adaptor - Standard Leg", unit: "mm" },
+      { name: "Jamb Adaptor  - Long Leg", unit: "mm" },
+      { name: "Interlock Type 1 (offset 3 mm)", unit: "mm" },
+      { name: "Interlock Type 2 (offset 5 mm)", unit: "mm" },
+      { name: "Interlock Type 3 (flat)", unit: "mm" },
+      { name: "Interlock Type 4 (F)", unit: "mm" },
+    );
   }
 
   applyToSelect({
