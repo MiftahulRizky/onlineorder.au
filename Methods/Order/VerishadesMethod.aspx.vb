@@ -357,7 +357,7 @@ Partial Class Methods_VerishadesMethod
                     Return New ErrorResponse With {.error = New ErrorDetail With {.message = "end slats is required !",.field = "endslats"}}
                 End If
 
-                If Not Integer.TryParse(data.endslats, endslats) OrElse endslats <= 0 Then
+                If Not Integer.TryParse(data.endslats, endslats) OrElse endslats < 0 Then
                     Return New ErrorResponse With {.error = New ErrorDetail With {.message = "end slats must be a positive integer !",.field = "endslats"}}
                 End If
             End If
