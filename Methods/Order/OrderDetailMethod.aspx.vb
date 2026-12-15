@@ -2293,15 +2293,15 @@ Partial Class Methods_Order_OrderDetailMethod
                Return New With {.warning = true, .message = "please add item first !", .field = "#modalCustomerDisc #discount"}
             End If
 
-            If String.IsNullOrEmpty(data.discount) Then
-                Return New With {.warning = true, .message = "discount is required !", .field = "#modalCustomerDisc #discount"}
-            End If
+            ' If String.IsNullOrEmpty(data.discount) Then
+            '     Return New With {.warning = true, .message = "discount is required !", .field = "#modalCustomerDisc #discount"}
+            ' End If
 
             
             Using thisConn As New SqlConnection(myConn)
                 Using myCmd As New SqlCommand("UPDATE OrderHeaders SET CustomerDisc=@CustomerDisc WHERE Id=@Id", thisConn)
                     myCmd.Parameters.AddWithValue("@Id", data.headerid)
-                    myCmd.Parameters.AddWithValue("@CustomerDisc", data.discount)
+                    myCmd.Parameters.AddWithValue("@CustomerDisc", If(String.IsNullOrEmpty(data.discount), DBNull.Value, data.discount))
                     myCmd.Connection = thisConn
                     thisConn.Open()
                     myCmd.ExecuteNonQuery()

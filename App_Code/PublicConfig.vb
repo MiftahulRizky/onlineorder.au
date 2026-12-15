@@ -846,6 +846,75 @@ Public Class PublicConfig
     End Sub
 
     ' Public Function HitungDiscount(StoreId As String, PriceGroupId As String, Matrix As Decimal) As Decimal
+    ' Public Function HitungDiscount(ListParam As List(Of Object)) As Decimal
+    '     Dim HeaderId As String = CStr(ListParam(0))
+    '     Dim CustomerId As String = CStr(ListParam(1))
+    '     Dim PriceGroupId As String = CStr(ListParam(2))
+    '     Dim Matrix As Decimal = CDec(ListParam(3))
+    '     Dim DesignId As String = CStr(ListParam(4))
+    '     Dim BlindId As String = CStr(ListParam(5))
+    '     Dim FabricType As String = CStr(ListParam(6))
+    '     Dim DesignName As String = GetItemData(String.Format("SELECT Name FROM Designs WHERE Id='{0}'", DesignId))
+
+    '     Dim result As Decimal = 0.00
+
+
+    '     Dim thisData As DataSet = GetListData(String.Format("SELECT * FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND BlindId='{2}' AND Active='1'", CustomerId, DesignId, BlindId))
+
+    '     If thisData Is Nothing OrElse thisData.Tables(0).Rows.Count = 0 Then
+    '         thisData = GetListData(String.Format("SELECT * FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND BlindId IS NULL AND Active='1'", CustomerId, DesignId))
+    '     End If
+
+    '     Dim Discount As Decimal = 0D
+    '     If thisData IsNot Nothing AndAlso thisData.Tables(0).Rows.Count > 0 Then
+    '         Dim dr As DataRow = thisData.Tables(0).Rows(0)
+            
+    '         ' Ambil diskon default dari DataRow
+    '         If Not IsDBNull(dr("Discount")) Then
+    '             Discount = Convert.ToDecimal(dr("Discount"))
+    '         End If
+            
+    '         ' Timpa nilai Discount jika ada CustomerDisc dari header
+    '         Dim CustomerDisc As String = GetItemData(String.Format("SELECT CustomerDisc FROM OrderHeaders WHERE Id='{0}'", HeaderId))
+    '         If Not String.IsNullOrEmpty(CustomerDisc) AndAlso CustomerDisc <> "0" AndAlso CustomerDisc <> "0.00" AndAlso CustomerDisc <> "0,00" Then
+    '             CustomerDisc = CustomerDisc.Replace(",", ".")
+    '             Discount = Decimal.Parse(CustomerDisc, System.Globalization.CultureInfo.InvariantCulture)
+    '         Else
+    '             If InStr(FabricType, "Builder") > 0 Then
+    '                 If InStr(FabricType, "49+ Blinds") > 0 Then
+    '                     Discount = 5 'Builder BO (49+ Blinds)
+    '                 Else
+    '                     Discount = 0
+    '                 End If
+    '             End If
+    '         End If
+
+
+    '     Else
+    '         Dim CustomerDisc As String = GetItemData(String.Format("SELECT CustomerDisc FROM OrderHeaders WHERE Id='{0}'", HeaderId))
+    '         If Not String.IsNullOrEmpty(CustomerDisc) AndAlso CustomerDisc <> "0" AndAlso CustomerDisc <> "0.00" AndAlso CustomerDisc <> "0,00" Then
+    '             CustomerDisc = CustomerDisc.Replace(",", ".")
+    '             Discount = Decimal.Parse(CustomerDisc, System.Globalization.CultureInfo.InvariantCulture)
+    '         Else
+    '             If InStr(FabricType, "Builder") > 0 Then
+    '                 If InStr(FabricType, "49+ Blinds") > 0 Then
+    '                     Discount = 5 'Builder BO (49+ Blinds)
+    '                 Else
+    '                     Discount = 0
+    '                 End If
+    '             End If
+    '         End If
+    '     End If
+
+      
+
+    '     If Not InArray(DesignName, "Surcharge", "Additional") Then
+    '         result = Matrix * (Discount / 100.0D)
+    '     End If
+        
+    '     Return result
+    ' End Function
+
     Public Function HitungDiscount(ListParam As List(Of Object)) As Decimal
         Dim HeaderId As String = CStr(ListParam(0))
         Dim CustomerId As String = CStr(ListParam(1))
@@ -856,76 +925,47 @@ Public Class PublicConfig
         Dim FabricType As String = CStr(ListParam(6))
         Dim DesignName As String = GetItemData(String.Format("SELECT Name FROM Designs WHERE Id='{0}'", DesignId))
 
-        Dim result As Decimal = 0.00
-        ' Dim thisData As DataSet = GetListData("SELECT Discount FROM Discounts WHERE StoreId = '" + StoreId + "' AND PriceGroupId = '" + PriceGroupId + "' AND Active=1")
-        ' Dim ThisBlind As String = GetItemData(String.Format("SELECT BlindId FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND BlindId='{2}' AND Active='1'", CustomerId, DesignId, BlindId))
-        ' Dim thisData As DataSet = GetListData(String.Format("SELECT * FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND Active='1'", CustomerId, DesignId))
-        ' If Not String.IsNullOrEmpty(ThisBlind) Then
-        '     thisData = GetListData(String.Format("SELECT * FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND BlindId='{2}' AND Active='1'", CustomerId, DesignId, ThisBlind))
-        ' End If
-
-        ' If Not thisData.Tables(0).Rows.Count = 0 Then
-        '     Dim DiscountBlindId As String = thisData.Tables(0).Rows(0).Item("BlindId").ToString()
-        '     Dim Discount As Integer = thisData.Tables(0).Rows(0).Item("Discount").ToString()
-        '     If BlindId = DiscountBlindId Then
-        '         result = Matrix * (Discount / 100)
-        '     End If
-        ' End If
-
-
-        Dim thisData As DataSet = GetListData(String.Format("SELECT * FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND BlindId='{2}' AND Active='1'", CustomerId, DesignId, BlindId))
-
-        If thisData Is Nothing OrElse thisData.Tables(0).Rows.Count = 0 Then
-            thisData = GetListData(String.Format("SELECT * FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND BlindId IS NULL AND Active='1'", CustomerId, DesignId))
-        End If
-
+        Dim result As Decimal = 0.00D
         Dim Discount As Decimal = 0D
-        If thisData IsNot Nothing AndAlso thisData.Tables(0).Rows.Count > 0 Then
-            Dim dr As DataRow = thisData.Tables(0).Rows(0)
-            
-            ' Ambil diskon default dari DataRow
-            If Not IsDBNull(dr("Discount")) Then
-                Discount = Convert.ToDecimal(dr("Discount"))
+
+        ' Ambil CustomerDisc dari OrderHeaders
+        Dim CustomerDisc As String = GetItemData(String.Format("SELECT CustomerDisc FROM OrderHeaders WHERE Id='{0}'", HeaderId))
+        Dim hasCustomerDisc As Boolean = Not String.IsNullOrWhiteSpace(CustomerDisc) AndAlso
+                                        Not CustomerDisc.Trim().Equals("NULL", StringComparison.OrdinalIgnoreCase)
+
+        If hasCustomerDisc Then
+            ' Gunakan nilai CustomerDisc apa adanya (termasuk 0 agar menimpa diskon default)
+            Dim normalizedDisc As String = CustomerDisc.Trim().Replace(",", ".")
+            Discount = Decimal.Parse(normalizedDisc, System.Globalization.CultureInfo.InvariantCulture)
+        Else
+            ' CustomerDisc NULL/kosong -> ambil dari tabel CustomerDiscounts
+            Dim thisData As DataSet = GetListData(String.Format("SELECT * FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND BlindId='{2}' AND Active='1'", CustomerId, DesignId, BlindId))
+
+            If thisData Is Nothing OrElse thisData.Tables.Count = 0 OrElse thisData.Tables(0).Rows.Count = 0 Then
+                thisData = GetListData(String.Format("SELECT * FROM CustomerDiscounts WHERE CustomerData='{0}' AND DesignId='{1}' AND BlindId IS NULL AND Active='1'", CustomerId, DesignId))
             End If
-            
-            ' Timpa nilai Discount jika ada CustomerDisc dari header
-            Dim CustomerDisc As String = GetItemData(String.Format("SELECT CustomerDisc FROM OrderHeaders WHERE Id='{0}'", HeaderId))
-            If Not String.IsNullOrEmpty(CustomerDisc) AndAlso CustomerDisc <> "0" AndAlso CustomerDisc <> "0.00" AndAlso CustomerDisc <> "0,00" Then
-                CustomerDisc = CustomerDisc.Replace(",", ".")
-                Discount = Decimal.Parse(CustomerDisc, System.Globalization.CultureInfo.InvariantCulture)
-            Else
-                If InStr(FabricType, "Builder") > 0 Then
-                    If InStr(FabricType, "49+ Blinds") > 0 Then
-                        Discount = 5 'Builder BO (49+ Blinds)
-                    Else
-                        Discount = 0
-                    End If
+
+            If thisData IsNot Nothing AndAlso thisData.Tables.Count > 0 AndAlso thisData.Tables(0).Rows.Count > 0 Then
+                Dim dr As DataRow = thisData.Tables(0).Rows(0)
+                If Not IsDBNull(dr("Discount")) Then
+                    Discount = Convert.ToDecimal(dr("Discount"))
                 End If
             End If
 
-
-        Else
-            Dim CustomerDisc As String = GetItemData(String.Format("SELECT CustomerDisc FROM OrderHeaders WHERE Id='{0}'", HeaderId))
-            If Not String.IsNullOrEmpty(CustomerDisc) AndAlso CustomerDisc <> "0" AndAlso CustomerDisc <> "0.00" AndAlso CustomerDisc <> "0,00" Then
-                CustomerDisc = CustomerDisc.Replace(",", ".")
-                Discount = Decimal.Parse(CustomerDisc, System.Globalization.CultureInfo.InvariantCulture)
-            Else
-                If InStr(FabricType, "Builder") > 0 Then
-                    If InStr(FabricType, "49+ Blinds") > 0 Then
-                        Discount = 5 'Builder BO (49+ Blinds)
-                    Else
-                        Discount = 0
-                    End If
+            ' Aturan FabricType saat CustomerDisc kosong/NULL
+            If InStr(FabricType, "Builder") > 0 Then
+                If InStr(FabricType, "49+ Blinds") > 0 Then
+                    Discount = 5D ' Builder BO (49+ Blinds)
+                Else
+                    Discount = 0D
                 End If
             End If
         End If
-
-      
 
         If Not InArray(DesignName, "Surcharge", "Additional") Then
             result = Matrix * (Discount / 100.0D)
         End If
-        
+
         Return result
     End Function
 

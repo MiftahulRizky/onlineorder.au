@@ -49,7 +49,7 @@ const ORDER_INTEGRITY_FIELDS = [
   "InternalNote",
   "Delivery",
   "SubmittedDate",
-  "CustomerDisc",
+  // "CustomerDisc",
   "JobDate",
   "CompletedDate",
   "CanceledDate",
@@ -2234,7 +2234,7 @@ const setValmodalChangeStatus = (itemData) => {
 
 const setValmodalCustomerDisc = (header) => {
   const disc = header.CustomerDisc.replace(",", ".");
-  elModal.modalCustomerDisc.querySelector("#discount").value = disc || 0;
+  elModal.modalCustomerDisc.querySelector("#discount").value = disc || "";
 };
 
 const setValmodalSendMailQuote = (other) => {
@@ -2403,6 +2403,10 @@ const submitOverrideDisc = async (button) => {
 
     if (res.warning) {
       await isWarning(res.message?.toUpperCase());
+      const field = selectorEl(res.field);
+      if (field) {
+        field.classList.add("is-invalid");
+      }
     }
 
     if (res.success) {
