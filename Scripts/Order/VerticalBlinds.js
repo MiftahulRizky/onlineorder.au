@@ -834,7 +834,13 @@ const bindChains = (tubetype) => {
 
   let data = [];
   if (tubetype === "Javaline") {
-    data.push({ value: "Nickel Plated", text: "Nickel Plated" });
+    data.push(
+      { value: "White", text: "White" },
+      { value: "Ivory", text: "Ivory" },
+      { value: "Black", text: "Black" },
+      { value: "Beige", text: "Beige" },
+      { value: "Nickel Plated", text: "Nickel Plated" },
+    );
   } else {
     data.push(
       { value: "Beige", text: "Beige" },
