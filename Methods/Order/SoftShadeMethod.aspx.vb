@@ -304,7 +304,7 @@ Partial Class Methods_SoftShadeMethod
             End If
             End If
 
-            If String.IsNullOrEmpty(data.tape) Then
+            If String.IsNullOrEmpty(data.tape) AND Not BlindName = "Track Only" Then
                 Return New ErrorResponse With {.error = New ErrorDetail With {.message = "tape colour is required !",.field = "tape"}}
             End If
 
