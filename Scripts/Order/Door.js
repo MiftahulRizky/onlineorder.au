@@ -1429,9 +1429,9 @@ const handlerElementVisibility = async (
       divFrameType.classList.remove("d-none");
       divFrameColour.classList.remove("d-none");
       divMesh.classList.remove("d-none");
-      divHandle.classList.remove("d-none");
       divKeyed.classList.remove("d-none");
       if (["Heavy Duty Diamond", "Ultra Barrier"].includes(tubetype)) {
+        divHandle.classList.remove("d-none");
         divMidrail.classList.remove("d-none");
       }
       divPetDor.classList.remove("d-none");

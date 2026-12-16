@@ -317,32 +317,34 @@ Partial Class Methods_Order_DoorMethod
             Dim handleheightmm As Integer
             Dim midraillength As Integer
             If InArray(BlindName, "Basic Door", "Safety Door", "Security Door") AND NOT InArray(data.tubetype, "Retractable Pleated") Then
-                If String.IsNullOrEmpty(data.handleside) Then
-                    Return New ErrorResponse With {.error = New ErrorDetail With {.message = "handle side is required !",.field = "handleside"}}
-                End If
-                If Not InArray(data.handleside, "Sidelight", "") Then
-                    If String.IsNullOrEmpty(data.handleheight) Then
-                        Return New ErrorResponse With {.error = New ErrorDetail With {.message = "handle height is required !",.field = "handleheight"}}
+                If Not data.tubetype = "Flydoor" Then
+                    If String.IsNullOrEmpty(data.handleside) Then
+                        Return New ErrorResponse With {.error = New ErrorDetail With {.message = "handle side is required !",.field = "handleside"}}
                     End If
-                End If
-
-                Dim handleheight As String = InArray(data.handleheight, "Lock Height", "Specify")
-                If ControlName = "Hinged Door" Then
-                    handleheight = InArray(data.handleheight, "Lock Height", "Centre of Handle", "Bot of Tongue", "Centre of Tongue", "To Centre of Handle", "To Bottom of Tongue", "To Centre of Tongue", "Specify", "Keyed Lock")
-                End If
-                If Not String.IsNullOrEmpty(data.handleheight) AND handleheight Then
-                    If String.IsNullOrEmpty(data.handleheightmm) Then
-                        Return New ErrorResponse With {.error = New ErrorDetail With {.message = "handle height in mm is required !",.field = "handleheightmm"}}
+                    If Not InArray(data.handleside, "Sidelight", "") Then
+                        If String.IsNullOrEmpty(data.handleheight) Then
+                            Return New ErrorResponse With {.error = New ErrorDetail With {.message = "handle height is required !",.field = "handleheight"}}
+                        End If
                     End If
 
-                    If Not Integer.TryParse(data.handleheightmm, handleheightmm) OrElse handleheightmm <= 0 Then
-                        Return New ErrorResponse With {.error = New ErrorDetail With {.message = "height must be a positive integer !",.field = "handleheightmm"}}
+                    Dim handleheight As String = InArray(data.handleheight, "Lock Height", "Specify")
+                    If ControlName = "Hinged Door" Then
+                        handleheight = InArray(data.handleheight, "Lock Height", "Centre of Handle", "Bot of Tongue", "Centre of Tongue", "To Centre of Handle", "To Bottom of Tongue", "To Centre of Tongue", "Specify", "Keyed Lock")
                     End If
-                    If handleheightmm < 150 Then
-                        Return New ErrorResponse With {.error = New ErrorDetail With {.message = "height must be greater than or equal to 150 !",.field = "handleheightmm"}}
-                    End If
-                    If handleheightmm > 3200 Then
-                        Return New ErrorResponse With {.error = New ErrorDetail With {.message = "height must be less than or equal to 3200 !",.field = "handleheightmm"}}
+                    If Not String.IsNullOrEmpty(data.handleheight) AND handleheight Then
+                        If String.IsNullOrEmpty(data.handleheightmm) Then
+                            Return New ErrorResponse With {.error = New ErrorDetail With {.message = "handle height in mm is required !",.field = "handleheightmm"}}
+                        End If
+
+                        If Not Integer.TryParse(data.handleheightmm, handleheightmm) OrElse handleheightmm <= 0 Then
+                            Return New ErrorResponse With {.error = New ErrorDetail With {.message = "height must be a positive integer !",.field = "handleheightmm"}}
+                        End If
+                        If handleheightmm < 150 Then
+                            Return New ErrorResponse With {.error = New ErrorDetail With {.message = "height must be greater than or equal to 150 !",.field = "handleheightmm"}}
+                        End If
+                        If handleheightmm > 3200 Then
+                            Return New ErrorResponse With {.error = New ErrorDetail With {.message = "height must be less than or equal to 3200 !",.field = "handleheightmm"}}
+                        End If
                     End If
                 End If
 
