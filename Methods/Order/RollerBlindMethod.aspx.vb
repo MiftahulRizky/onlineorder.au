@@ -280,31 +280,43 @@ Partial Class Methods_Order_RollerBlindMethod
             End If
             
             Dim width As Integer
+            Dim minwidth As Integer = 150
+            Dim maxwidth As Integer = 6000
+            If isCassette Then
+                minwidth = 350
+                maxwidth = 3000
+            End If
             If String.IsNullOrEmpty(data.width) Then
                 Return New With {.warning = true, .message = "width is required !",.field = "width"}
             End If
             If Not Integer.TryParse(data.width, width) OrElse width <= 0 Then
                 Return New With {.warning = true, .message = "width must be a positive integer !",.field = "width"}
             End If
-            If width < 150 Then
-                Return New With {.warning = true, .message = "width must be less than or equal to 150 !",.field = "width"}
+            If width < minwidth Then
+                Return New With {.warning = true, .message = String.Format("width must be less than or equal to {0} !", minwidth),.field = "width"}
             End If
-            If width > 6000 Then
-                Return New With {.warning = true, .message = "width must be less than or equal to 6000 !",.field = "width"}
+            If width > maxwidth Then
+                Return New With {.warning = true, .message = String.Format("width must be less than or equal to {0} !", maxwidth),.field = "width"}
             End If
 
             Dim drop As Integer
+            Dim mindrop As Integer = 150
+            Dim maxdrop As Integer = 6000
+            If isCassette Then
+                mindrop = 350
+                maxdrop = 3000
+            End If
             If String.IsNullOrEmpty(data.drop) Then
                 Return New With {.warning = true, .message = "drop is required !",.field = "drop"}
             End If
             If Not Integer.TryParse(data.drop, drop) OrElse drop <= 0 Then
                 Return New With {.warning = true, .message = "drop must be a positive integer !",.field = "drop"}
             End If
-            If drop < 150 Then
-                Return New With {.warning = true, .message = "drop must be greater than or equal to 150 !",.field = "drop"}
+            If drop < mindrop Then
+                Return New With {.warning = true, .message = String.Format("drop must be greater than or equal to {0} !", mindrop),.field = "drop"}
             End If
-            If drop > 3200 Then
-                Return New With {.warning = true, .message = "drop must be less than or equal to 3200 !",.field = "drop"}
+            If drop > maxdrop Then
+                Return New With {.warning = true, .message = String.Format("drop must be less than or equal to {1} !", maxdrop),.field = "drop"}
             End If
 
             If String.IsNullOrEmpty(data.fabrictype) Then
