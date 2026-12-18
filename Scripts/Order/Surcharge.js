@@ -324,7 +324,7 @@ const handlerSubmit = async (button) => {
 
     if (res.success) {
       await isSuccess(res.message);
-      window.location.href = url;
+      window.location.href = res.url;
     }
   } catch (error) {
     const msg = `handlerSubmit: ${error.message}`;
