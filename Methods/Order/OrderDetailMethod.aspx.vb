@@ -442,7 +442,11 @@ Partial Class Methods_Order_OrderDetailMethod
 
                             
                             Dim Markup As String = reader("Markup").ToString()
-                            If MarkUp = "0" Then MarkUp = ""
+                            If String.IsNullOrEmpty(Markup) OR Markup = "0" Then 
+                                Markup = ""
+                            Else
+                                Markup = String.Format("{0}%", Markup)
+                            End If
 
                             DetailData.Add(New With {
                                 .Id = Id,

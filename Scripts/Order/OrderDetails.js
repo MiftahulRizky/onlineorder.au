@@ -812,8 +812,8 @@ const bindDetails = (details) => {
       { width: "5%", data: "Qty", className: "text-center" },
       { width: "20%", data: "Location" },
       { width: "60%", data: "Product" },
-      { width: "5%", data: "Cost", className: "thPrice" },
-      { width: "5%", data: "Markup", className: "thMarkUp" },
+      { width: "5%", data: "Cost", className: "thPrice text-center" },
+      { width: "5%", data: "Markup", className: "thMarkUp text-center" },
       {
         width: "5%",
         data: null,
