@@ -1086,7 +1086,7 @@ const bindExtras = (blindname, tubetype, controlname) => {
     list.push(
       { name: "Magnetic Sliding Latch", unit: "Qty" },
       { name: "Wheels, Standard", unit: "Qty" },
-      { name: "J Bead ", unit: "mm" },
+      { name: "J Bead", unit: "mm" },
     );
     if (!isFlydoor) {
       list.push({ name: "Latch - Hinged", unit: "Qty" });
@@ -1100,7 +1100,7 @@ const bindExtras = (blindname, tubetype, controlname) => {
       { name: "Barrel (Short) Lock with Keys", unit: "Qty" },
       { name: "Striker Plate Extension", unit: "Qty" },
       { name: "Wheels, Standard", unit: "Qty" },
-      { name: "J Bead ", unit: "mm" },
+      { name: "J Bead", unit: "mm" },
     );
   }
 
