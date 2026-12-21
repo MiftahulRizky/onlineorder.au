@@ -770,6 +770,8 @@ const bindCloser = (blindname, controlname, frametype) => {
         "Closer - Birch",
         "Closer - Black",
         "Closer - White",
+        "Closer - Brown",
+        "Closer - Primrose",
       );
     }
   }
@@ -1296,7 +1298,7 @@ const bindItemOrders = async (itemid) => {
         item.BlindId,
         item.TubeType,
         item.ControlType,
-        item.KitId,
+        item.ColourType,
         item,
       );
       await Promise.all([
@@ -1376,7 +1378,7 @@ const handlerElementVisibility = async (
     Object.values(elForm).forEach((el) => toggleShow(el, false));
     elForm.lblInterlock.innerHTML = "interlocks and options";
     const isControlNA = controltype == "N/A";
-    const isHinged = controltype == "Hinged Door";
+    const isHinged = controltype === "Hinged Door";
 
     if (!blindname) return;
     toggleShow(elForm.divTubeType, true);
@@ -1395,6 +1397,8 @@ const handlerElementVisibility = async (
     }
 
     if (["Flydoor", "Heavy Duty Diamond", "Ultra Barrier"].includes(tubetype)) {
+      toggleShow(elForm.lblFrame, true);
+      elForm.lblFrame.innerHTML = "grille";
       toggleShow(elForm.divFrameType, true);
       toggleShow(elForm.divFrameColour, true);
       toggleShow(elForm.divMesh, true);
@@ -1418,6 +1422,8 @@ const handlerElementVisibility = async (
         toggleShow(elForm.divInswing, true);
         toggleShow(elForm.divLockColour, true);
         toggleShow(elForm.divCloser, true);
+        toggleShow(elForm.lblCloser, true);
+        elForm.lblCloser.innerHTML = "closer";
         // divFixing.classList.remove("d-none");
         // divFitted.classList.remove("d-none");
         // divRemove.classList.remove("d-none");
