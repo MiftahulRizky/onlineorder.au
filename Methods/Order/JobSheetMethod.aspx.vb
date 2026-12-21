@@ -9920,7 +9920,7 @@ Partial Class Methods_Order_JobSheetMethod
             End Select
         Next
 
-         Dim initTubeType As String() = {
+        Dim initTubeType As String() = {
             currentData("TubeType1").ToString(),
             currentData("TubeType2").ToString(),
             currentData("TubeType3").ToString(),
@@ -9929,7 +9929,7 @@ Partial Class Methods_Order_JobSheetMethod
             currentData("TubeType6").ToString()
         }
 
-         For i As Integer = 0 To initTubeType.Length - 1
+        For i As Integer = 0 To initTubeType.Length - 1
             If InStr(initTubeType(i), "JAI") > 0 Then : initTubeType(i) = "MJH" : End If
             If InStr(initTubeType(i), "Acmeda") > 0 Then : initTubeType(i) = "MAC" : End If
             If InStr(initTubeType(i), "LOV") > 0 Then : initTubeType(i) = "MLOV" : End If
@@ -10314,6 +10314,23 @@ Partial Class Methods_Order_JobSheetMethod
     Private Shared Function PrintGlobalGearReduction(currentData As DataRow) As String
         Dim result As String = String.Empty
 
+        Dim initControlType As String() = {
+            currentData("Line1").ToString(),
+            currentData("Line2").ToString(),
+            currentData("Line3").ToString(),
+            currentData("Line4").ToString(),
+            currentData("Line5").ToString(),
+            currentData("Line6").ToString()
+        }
+
+        For i As Integer = 0 To initControlType.Length - 1
+            If Not String.IsNullOrEmpty(initControlType(i)) Then
+                initControlType(i) = "Gear Reduction"
+            Else
+                initControlType(i) = ""
+            End If
+        Next
+
         Dim TotalBlind As Integer = If(IsDBNull(currentData("Qty1")), 0, Convert.ToInt32(currentData("Qty1"))) + If(IsDBNull(currentData("Qty2")), 0, Convert.ToInt32(currentData("Qty2"))) + If(IsDBNull(currentData("Qty3")), 0, Convert.ToInt32(currentData("Qty3"))) + If(IsDBNull(currentData("Qty4")), 0, Convert.ToInt32(currentData("Qty4"))) + If(IsDBNull(currentData("Qty5")), 0, Convert.ToInt32(currentData("Qty5"))) + If(IsDBNull(currentData("Qty6")), 0, Convert.ToInt32(currentData("Qty6")))
         
         result+= SubstituteFabric()
@@ -10412,12 +10429,12 @@ Partial Class Methods_Order_JobSheetMethod
             '#ControllType
             result+= trDetStart
                 result+= tdTitleStart & boldStart & "Control Type" & boldEnd & tdDetEnd
-                result+= tdDetStart & fs12Start & boldStart & currentData("TubeType1").ToString() & boldEnd & fsEnd & tdDetEnd
-                result+= tdDetStart & fs12Start & boldStart & currentData("TubeType2").ToString() & boldEnd & fsEnd & tdDetEnd
-                result+= tdDetStart & fs12Start & boldStart & currentData("TubeType3").ToString() & boldEnd & fsEnd & tdDetEnd
-                result+= tdDetStart & fs12Start & boldStart & currentData("TubeType4").ToString() & boldEnd & fsEnd & tdDetEnd
-                result+= tdDetStart & fs12Start & boldStart & currentData("TubeType5").ToString() & boldEnd & fsEnd & tdDetEnd
-                result+= tdDetRight & fs12Start & boldStart & currentData("TubeType6").ToString() & boldEnd & fsEnd & tdDetEnd
+                result+= tdDetStart & fs12Start & boldStart & initControlType(0).ToString() & boldEnd & fsEnd & tdDetEnd
+                result+= tdDetStart & fs12Start & boldStart & initControlType(1).ToString() & boldEnd & fsEnd & tdDetEnd
+                result+= tdDetStart & fs12Start & boldStart & initControlType(2).ToString() & boldEnd & fsEnd & tdDetEnd
+                result+= tdDetStart & fs12Start & boldStart & initControlType(3).ToString() & boldEnd & fsEnd & tdDetEnd
+                result+= tdDetStart & fs12Start & boldStart & initControlType(4).ToString() & boldEnd & fsEnd & tdDetEnd
+                result+= tdDetRight & fs12Start & boldStart & initControlType(5).ToString() & boldEnd & fsEnd & tdDetEnd
             result+= trDetEnd
 
             '#ControllColour
@@ -10475,15 +10492,15 @@ Partial Class Methods_Order_JobSheetMethod
                 result+= tdDetRight & currentData("ChainLength6").ToString() & tdDetEnd
             result+= trDetEnd
 
-            '#TubeSize
+            '#TubeType
             result+= trDetStart
                 result+= tdTitleStart & "Tube Size" & tdDetEnd
-                result+= tdDetStart & currentData("TubeSize1").ToString() & tdDetEnd
-                result+= tdDetStart & currentData("TubeSize2").ToString() & tdDetEnd
-                result+= tdDetStart & currentData("TubeSize3").ToString() & tdDetEnd
-                result+= tdDetStart & currentData("TubeSize4").ToString() & tdDetEnd
-                result+= tdDetStart & currentData("TubeSize5").ToString() & tdDetEnd
-                result+= tdDetRight & currentData("TubeSize6").ToString() & tdDetEnd
+                result+= tdDetStart & currentData("TubeType1").ToString() & tdDetEnd
+                result+= tdDetStart & currentData("TubeType2").ToString() & tdDetEnd
+                result+= tdDetStart & currentData("TubeType3").ToString() & tdDetEnd
+                result+= tdDetStart & currentData("TubeType4").ToString() & tdDetEnd
+                result+= tdDetStart & currentData("TubeType5").ToString() & tdDetEnd
+                result+= tdDetRight & currentData("TubeType6").ToString() & tdDetEnd
             result+= trDetEnd
 
             '#BottomRailShape
