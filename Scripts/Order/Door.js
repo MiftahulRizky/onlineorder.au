@@ -964,6 +964,7 @@ const bindExtras = (blindname, tubetype, controlname) => {
   const isBasicDoor = blindname === "Basic Door";
   const isSafetyDoor = blindname === "Safety Door";
   const isSecurityDoor = blindname === "Security Door";
+  const isFlydoor = tubetype === "Flydoor";
   const isHinged = controlname === "Hinged Door";
   const isSliding = controlname === "Sliding Door";
 
@@ -1084,10 +1085,12 @@ const bindExtras = (blindname, tubetype, controlname) => {
   if (isBasicDoor) {
     list.push(
       { name: "Magnetic Sliding Latch", unit: "Qty" },
-      { name: "Latch - Hinged", unit: "Qty" },
       { name: "Wheels, Standard", unit: "Qty" },
       { name: "J Bead ", unit: "mm" },
     );
+    if (!isFlydoor) {
+      list.push({ name: "Latch - Hinged", unit: "Qty" });
+    }
   }
 
   if (isSafetyDoor) {
@@ -1377,6 +1380,7 @@ const handlerElementVisibility = async (
   try {
     Object.values(elForm).forEach((el) => toggleShow(el, false));
     elForm.lblInterlock.innerHTML = "interlocks and options";
+    const isFlydoor = tubetype === "Flydoor";
     const isControlNA = controltype == "N/A";
     const isHinged = controltype === "Hinged Door";
 
@@ -1420,7 +1424,9 @@ const handlerElementVisibility = async (
         toggleShow(elForm.lblInterlock, true);
         elForm.lblInterlock = "Adaptors and options";
         toggleShow(elForm.divInswing, true);
-        toggleShow(elForm.divLockColour, true);
+        if (!isFlydoor) {
+          toggleShow(elForm.divLockColour, true);
+        }
         toggleShow(elForm.divCloser, true);
         toggleShow(elForm.lblCloser, true);
         elForm.lblCloser.innerHTML = "closer";

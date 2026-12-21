@@ -359,18 +359,20 @@ Partial Class Methods_Order_DoorMethod
                             Return New ErrorResponse With {.error = New ErrorDetail With {.message = "height must be less than or equal to 3200 !",.field = "handleheightmm"}}
                         End If
                     End If
+                    
+                    If InArray(ControlName, "Hinged Door") AND NOT InArray(BlindName, "Security Door") Then
+                        ' If String.IsNullOrEmpty(data.inswing) Then
+                        '     Return New ErrorResponse With {.error = New ErrorDetail With {.message = "inswing is required !",.field = "inswing"}}
+                        ' End If
+    
+                        If String.IsNullOrEmpty(data.lockcolour) Then
+                            Return New ErrorResponse With {.error = New ErrorDetail With {.message = "lock colour is required !",.field = "lockcolour"}}
+                        End If
+                    End If
+
                 End If
 
                 
-                If InArray(ControlName, "Hinged Door") AND NOT InArray(BlindName, "Security Door") Then
-                    ' If String.IsNullOrEmpty(data.inswing) Then
-                    '     Return New ErrorResponse With {.error = New ErrorDetail With {.message = "inswing is required !",.field = "inswing"}}
-                    ' End If
-
-                    If String.IsNullOrEmpty(data.lockcolour) Then
-                        Return New ErrorResponse With {.error = New ErrorDetail With {.message = "lock colour is required !",.field = "lockcolour"}}
-                    End If
-                End If
                 
                 ' If String.IsNullOrEmpty(data.keyed) Then
                 '     Return New ErrorResponse With {.error = New ErrorDetail With {.message = "keyed is required !",.field = "keyed"}}
