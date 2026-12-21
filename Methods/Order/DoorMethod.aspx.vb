@@ -20,6 +20,7 @@ Partial Class Methods_Order_DoorMethod
         Public Property blindtype As String
         Public Property tubetype As String
         Public Property controltype As String
+        Public Property colourtype As String
         Public Property qty As String
         Public Property room As String
         Public Property mounting As String
@@ -83,7 +84,9 @@ Partial Class Methods_Order_DoorMethod
         Public Property designid As String
         Public Property blindtype As String
         Public Property tubetype As String
+        Public Property controltype As String
     End Class
+
 
     '#--- Kelas Output WebMethod ---#
     Public Class ErrorDetail
@@ -115,27 +118,36 @@ Partial Class Methods_Order_DoorMethod
     Public Shared Function BindListData(ByVal data As ParamListData) As Object
         Try
             Dim query As String = ""
-            Dim resultList As New List(Of Dictionary(Of String, String))()
+            Dim resultList As New List(Of Dictionary(Of String, String))() 
 
             Select Case data.field.ToLower()
                 Case "blindtype"
                     query = String.Format("SELECT Id, Name FROM Blinds WHERE DesignId='{0}' AND Active=1 ORDER BY Name ASC", data.designid)
-                    Return GetFormattedData(query, "Id", "Name")
+                    resultList = GetFormattedData(query, "Id", "Name")
 
                 Case "tubetype"
                     query = String.Format("SELECT TubeType FROM HardwareKits WHERE DesignId = '{0}' AND BlindId = '{1}' AND Active=1 GROUP BY TubeType ORDER BY TubeType ASC", data.designid, UCase(data.blindtype).ToString())
-                    Return GetFormattedData(query, "TubeType", "TubeType")
+                    resultList = GetFormattedData(query, "TubeType", "TubeType")
 
                 Case "controltype"
-                    query = String.Format("SELECT Id, ControlType FROM HardwareKits WHERE DesignId = '{0}' AND BlindId = '{1}' AND TubeType = '{2}' AND Active=1 ORDER BY ControlType ASC", data.designid, UCase(data.blindtype).ToString(), data.tubetype)
-                    Return GetFormattedData(query, "Id", "ControlType")
+                    query = String.Format("SELECT ControlType FROM HardwareKits WHERE DesignId = '{0}' AND BlindId = '{1}' AND TubeType = '{2}' AND Active=1 GROUP BY ControlType ORDER BY ControlType ASC", data.designid, UCase(data.blindtype).ToString(), data.tubetype)
+                    resultList = GetFormattedData(query, "ControlType", "ControlType")
+
+                Case "colourtype"
+                    query = String.Format("SELECT Id, ColourType FROM HardwareKits WHERE DesignId = '{0}' AND BlindId = '{1}' AND TubeType = '{2}' AND ControlType = '{3}' AND Active=1 ORDER BY ColourType ASC", data.designid, UCase(data.blindtype).ToString(), data.tubetype, data.controltype)
+                    resultList = GetFormattedData(query, "Id", "ColourType")
+
 
                 Case Else
-                    Return New With {.error = "Invalid field"}
+                    Return New With {.error = true, .message = "Invalid field"}
             End Select
 
+            Return New With {
+                .error = false,
+                .list = resultList
+            }
         Catch ex As Exception
-            Return New With {.error = ex.Message}
+            Return New With {.error = true, .message = String.Format("BindListData: {0}", ex.Message)}
         End Try
     End Function
 
@@ -193,7 +205,8 @@ Partial Class Methods_Order_DoorMethod
         Try
             Dim msg As String = "200"
             Dim BlindName As String = publicCfg.GetItemData(String.Format("SELECT Name FROM Blinds WHERE Id = '{0}'", data.blindtype))
-            Dim ControlName As String = publicCfg.GetItemData(String.Format("SELECT ControlType FROM HardwareKits WHERE Id = '{0}'", data.controltype))
+            Dim ControlName As String = data.controltype
+            Dim ColourName As String = publicCfg.GetItemData(String.Format("SELECT ColourType FROM HardwareKits WHERE Id = '{0}'", data.colourtype))
 
             Dim qty As Integer
             If String.IsNullOrEmpty(data.qty) Then
@@ -516,7 +529,7 @@ Partial Class Methods_Order_DoorMethod
                 markup = 0
             End If
 
-            Dim SoeId As String = publicCfg.GetSoeKitId(data.controltype)
+            Dim SoeId As String = publicCfg.GetSoeKitId(data.colourtype)
             Dim DesignName As String = publicCfg.GetDesignName(data.designid)
             Dim ExactName As String = String.Format("{0} - {1}", DesignName, BlindName)
             Dim ExactId As String = orderCfg.GetItemData(String.Format("SELECT ExactId FROM Exacts WHERE Name = '{0}'", ExactName))
@@ -647,7 +660,7 @@ Partial Class Methods_Order_DoorMethod
                         myCmd.Parameters.AddWithValue("@Id", ItemId)
                         myCmd.Parameters.AddWithValue("@HeaderId", UCase(data.headerid).ToString())
                         myCmd.Parameters.AddWithValue("@BlindNo", "Blind 1")
-                        myCmd.Parameters.AddWithValue("@KitId", If(String.IsNullOrEmpty(data.controltype), DBNull.Value, UCase(data.controltype).ToString()))
+                        myCmd.Parameters.AddWithValue("@KitId", If(String.IsNullOrEmpty(data.colourtype), DBNull.Value, UCase(data.colourtype).ToString()))
                         myCmd.Parameters.AddWithValue("@SoeKitId", If(String.IsNullOrEmpty(SoeId), DBNull.Value, SoeId))
                         myCmd.Parameters.AddWithValue("@ExactId", If(String.IsNullOrEmpty(ExactId), DBNull.Value, ExactId))
                         myCmd.Parameters.AddWithValue("@PriceGroupId", If(String.IsNullOrEmpty(PriceGroupId), DBNull.Value, PriceGroupId))
@@ -716,7 +729,7 @@ Partial Class Methods_Order_DoorMethod
                         myCmd.Parameters.AddWithValue("@Id", ItemId)
                         myCmd.Parameters.AddWithValue("@HeaderId", UCase(data.headerid).ToString())
                         myCmd.Parameters.AddWithValue("@BlindNo", "Blind 1")
-                        myCmd.Parameters.AddWithValue("@KitId", If(String.IsNullOrEmpty(data.controltype), DBNull.Value, UCase(data.controltype).ToString()))
+                        myCmd.Parameters.AddWithValue("@KitId", If(String.IsNullOrEmpty(data.colourtype), DBNull.Value, UCase(data.colourtype).ToString()))
                         myCmd.Parameters.AddWithValue("@SoeKitId", If(String.IsNullOrEmpty(SoeId), DBNull.Value, SoeId))
                         myCmd.Parameters.AddWithValue("@ExactId", If(String.IsNullOrEmpty(ExactId), DBNull.Value, ExactId))
                         myCmd.Parameters.AddWithValue("@PriceGroupId", If(String.IsNullOrEmpty(PriceGroupId), DBNull.Value, PriceGroupId))

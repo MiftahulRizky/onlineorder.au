@@ -70,6 +70,12 @@
                                         <select type="text" name="controltype" id="controltype" class="form-select"></select>
                                     </div>  
                                 </div>
+                                <div class="mb-3 row" id="divColourType">
+                                    <label for="colourtype" class="col-lg-3 text-uppercase fw-bold" id="">installation</label>
+                                    <div class="col-lg-4">
+                                        <select type="text" name="colourtype" id="colourtype" class="form-select"></select>
+                                    </div>  
+                                </div>
 
                                 <div  id="divFormDetail">
                                     <hr/>

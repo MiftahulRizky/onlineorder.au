@@ -1299,6 +1299,10 @@ Public Class PublicConfig
             getMatrix = getMatrix * CInt(numOfPanel)
         End If
 
+        If designName = "Door" AND InStr(kitName, "Inactive") > 0 Then
+            getMatrix = getMatrix - 20
+        End If
+
         ' Discount For Store Account
         Dim listParamDiscount As New List(Of Object) From {
             HeaderId,

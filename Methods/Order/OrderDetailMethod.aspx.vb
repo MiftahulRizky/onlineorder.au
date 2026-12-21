@@ -341,6 +341,7 @@ Partial Class Methods_Order_OrderDetailMethod
                     vd.BracketType,
                     vd.TubeType,
                     vd.ControlType,
+                    vd.ColourType,
                     vd.FabricType,
                     vd.BlindNo,
                     vd.UniqueId,
@@ -768,6 +769,7 @@ Partial Class Methods_Order_OrderDetailMethod
             Dim BracketType As String = reader("BracketType").ToString()
             Dim TubeType As String = reader("TubeType").ToString()
             Dim ControlType As String = reader("ControlType").ToString()
+            Dim ColourType As String = reader("ColourType").ToString()
             Dim FabricType As String = reader("FabricType").ToString()
             Dim BlindNo As String = reader("BlindNo").ToString()
             Dim UniqueId As String = reader("UniqueId").ToString()
@@ -1015,7 +1017,7 @@ Partial Class Methods_Order_OrderDetailMethod
             End If
     
             If DesignName = "Door" Then
-                Product = String.Format("{0} - {1} #{2} {3}", BlindName, TubeType, ControlType, Size)
+                Product = String.Format("{0} - {1} #{2} ({3}) {4}", BlindName, TubeType, ControlType, ColourType, Size)
                 IF ControlType = "N/A" Then
                     Product = String.Format("{0} - {1} {2}", BlindName, TubeType, Size)
                 End IF

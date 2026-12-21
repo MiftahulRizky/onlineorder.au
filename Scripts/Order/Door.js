@@ -17,6 +17,50 @@ const getByClass = (cls) => document.getElementsByClassName(cls);
 const selectorEl = (el) => document.querySelector(el);
 const selectorElAll = (el) => document.querySelectorAll(el);
 
+const elForm = {
+  lblItemId: getById("lblItemId"),
+  divTubeType: getById("divTubeType"),
+  divControlType: getById("divControlType"),
+  divColourType: getById("divColourType"),
+  divFormDetail: getById("divFormDetail"),
+  divMounting: getById("divMounting"),
+  divWidthMid: getById("divWidthMid"),
+  divWidthBot: getById("divWidthBot"),
+  divSliding: getById("divSliding"),
+  divStacking: getById("divStacking"),
+  divTrackless: getById("divTrackless"),
+  lblFrame: getById("lblFrame"),
+  divFrameType: getById("divFrameType"),
+  divFrameColour: getById("divFrameColour"),
+  divCoating: getById("divCoating"),
+  divMesh: getById("divMesh"),
+  divHandle: getById("divHandle"),
+  divHandleHeight: getById("divHandleHeight"),
+  divHandleHeightMM: getById("divHandleHeightMM"),
+  divHandleNotes: getById("divHandleNotes"),
+  lblHandleNotes: getById("lblHandleNotes"),
+  divInswing: getById("divInswing"),
+  divLockColour: getById("divLockColour"),
+  divKeyed: getById("divKeyed"),
+  divMidrail: getById("divMidrail"),
+  divMidrailLength: getById("divMidrailLength"),
+  divBugseal: getById("divBugseal"),
+  divCloser: getById("divCloser"),
+  lblCloser: getById("lblCloser"),
+  divInstall: getById("divInstall"),
+  divFixing: getById("divFixing"),
+  divFitted: getById("divFitted"),
+  divRemove: getById("divRemove"),
+  divPetDor: getById("divPetDor"),
+  divPetDorPositionW: getById("divPetDorPositionW"),
+  divHalf: getById("divHalf"),
+  divInterlock: getById("divInterlock"),
+  lblInterlock: getById("lblInterlock"),
+  divExtras: getById("divExtras"),
+  divMarkUp: getById("divMarkUp"),
+  btnSubmit: selectorEl("#btnSubmit"),
+};
+
 // ===============================================================EVENTS========================================================================
 document.querySelectorAll(".form-control, .form-select").forEach((el) => {
   el.addEventListener("change", async (e) => {
@@ -24,66 +68,88 @@ document.querySelectorAll(".form-control, .form-select").forEach((el) => {
 
     if (e.target.id === "blindtype") {
       const blindtype = e.target.value;
-      await handlerElementVisibility(blindtype);
+      const blindname = e.target.selectedOptions[0].dataset.name;
+      await handlerElementVisibility(blindname);
       await bindTubes(DESIGNID, blindtype);
     }
 
     if (e.target.id === "tubetype") {
-      const blinds = document.getElementById("blindtype");
+      const blinds = getById("blindtype");
       const blindtype = blinds.value;
+      const blindname = blinds.selectedOptions[0].dataset.name;
       const tubetype = e.target.value;
-      await handlerElementVisibility(blindtype, tubetype);
+      await handlerElementVisibility(blindname, tubetype);
       await bindControls(DESIGNID, blindtype, tubetype);
     }
 
     if (e.target.id === "controltype") {
-      const blinds = document.getElementById("blindtype");
+      const blinds = getById("blindtype");
       const blindtype = blinds.value;
       const blindname = blinds.selectedOptions[0].dataset.name;
-      const tubetype = document.getElementById("tubetype").value;
+      const tubetype = getById("tubetype").value;
       const controltype = e.target.value;
-      const controlname = e.target.selectedOptions[0].dataset.name;
-      const width = document.getElementById("width").value;
-      const frametype = document.getElementById("frametype").value;
-      await handlerElementVisibility(blindtype, tubetype, controltype);
+      await handlerElementVisibility(blindname, tubetype, controltype);
+      await bindColours(DESIGNID, blindtype, tubetype, controltype);
+    }
+
+    if (e.target.id === "colourtype") {
+      const blinds = getById("blindtype");
+      const blindtype = blinds.value;
+      const blindname = blinds.selectedOptions[0].dataset.name;
+      const tubetype = getById("tubetype").value;
+      const controltype = getById("controltype").value;
+      const colourtype = e.target.value;
+      const colourname = e.target.selectedOptions[0].dataset.name;
+      const width = getById("width").value;
+      const frametype = getById("frametype").value;
+      const isSecurityDoor = blindname === "Security Door";
+      const isControlNA = controltype === "N/A";
+      await handlerElementVisibility(
+        blindname,
+        tubetype,
+        controltype,
+        colourname,
+      );
       await Promise.all([
         bindSliding(),
         bindStacking(),
         bindTrackless(),
-        bindFrameType(blindname, tubetype, controlname, width),
-        bindMesh(blindname, controlname, frametype),
-        bindHandleSide(blindname, controlname, frametype),
-        bindLock(blindname, controlname, frametype),
-        bindMidrail(blindname, tubetype, controlname, frametype),
-        bindBugseal(blindname, controlname, frametype),
-        bindCloser(blindname, controlname, frametype),
-        bindHalf(blindname, controlname, frametype),
-        bindInstall(blindname, controlname, frametype),
-        bindFixing(blindname, controlname, frametype),
-        bindFitted(blindname, controlname, frametype),
-        bindRemoval(blindname, controlname, frametype),
-        bindPetDoorType(blindname, controlname, frametype),
-        bindHalf(blindname, controlname, frametype),
-        bindInterlock(blindname, controlname, frametype),
-        bindExtras(blindname, tubetype, controlname),
+        bindFrameType(blindname, tubetype, controltype, width),
+        bindMesh(blindname, controltype, frametype),
+        bindHandleSide(blindname, controltype, colourname, frametype),
+        bindLock(blindname, controltype, frametype),
+        bindMidrail(blindname, tubetype, controltype, frametype),
+        bindBugseal(blindname, controltype, frametype),
+        bindCloser(blindname, controltype, frametype),
+        bindHalf(blindname, controltype, frametype),
+        bindInstall(blindname, controltype, frametype),
+        bindFixing(blindname, controltype, frametype),
+        bindFitted(blindname, controltype, frametype),
+        bindRemoval(blindname, controltype, frametype),
+        bindPetDoorType(blindname, controltype, frametype),
+        bindHalf(blindname, controltype, frametype),
+        bindInterlock(blindname, controltype, frametype),
+        bindExtras(blindname, tubetype, controltype),
       ]);
-      if (["Security Door"].includes(blindname)) {
-        await Promise.all([bindFrameColour(blindname, tubetype, controlname)]);
+      if (isSecurityDoor || isControlNA) {
+        await Promise.all([bindFrameColour(blindname, tubetype, controltype)]);
       }
       await Promise.all([handlerSetDefaultValues()]);
     }
 
     if (e.target.id === "frametype") {
-      const blinds = document.getElementById("blindtype");
+      const blinds = getById("blindtype");
       const blindname = blinds.selectedOptions[0].dataset.name;
-      const tubetype = document.getElementById("tubetype").value;
-      const controls = document.getElementById("controltype");
+      const tubetype = getById("tubetype").value;
+      const controls = getById("controltype");
       const controlname = controls.selectedOptions[0].dataset.name;
+      const colours = getById("colourtype");
+      const colourname = colours.selectedOptions[0].dataset.name;
       const frametype = e.target.value;
       Promise.all([
         bindFrameColour(blindname, tubetype, controlname),
         bindMesh(blindname, controlname, frametype),
-        bindHandleSide(blindname, controlname, frametype),
+        bindHandleSide(blindname, controlname, colourname, frametype),
         bindMidrail(blindname, tubetype, controlname, frametype),
       ]);
 
@@ -295,251 +361,109 @@ const bindFormAction = (itemaction, id) => {
   cardTitle.innerText = actionMap[itemaction] || "";
 };
 
-const bindBlinds = async () => {
-  const select = document.getElementById("blindtype");
-  select.innerHTML = "";
+const bindBlinds = async (designid) => {
+  if (!designid) return;
 
-  if (!DESIGNID) return;
-
-  try {
-    const response = await fetch(`${URIMETHOD}/BindListData`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-      },
-      body: JSON.stringify({
-        data: {
-          field: "blindtype",
-          designid: DESIGNID,
-        },
-      }),
-    });
-
-    if (!response.ok) {
-      const text = await response.text();
-      const msg = `${response.status}\n${text}`;
-      throw new Error(msg);
-    }
-
-    // parsing hasil response JSON
-    const result = await response.json();
-    const data = result.d;
-
-    // validasi apakah ada data
-    if (!data) {
-      throw new Error("No data returned from server : bindBlinds");
-    }
-
-    // render ke elemen halaman
-    if (Array.isArray(data)) {
-      select.innerHTML = ""; //reset
-
-      if (data.length > 0) {
-        const defaultOption = document.createElement("option");
-        defaultOption.text = "";
-        defaultOption.value = "";
-        select.add(defaultOption);
-      }
-
-      data.forEach(function (item) {
-        const option = document.createElement("option");
-        option.value = item.value;
-        option.text = item.text.toUpperCase();
-        option.setAttribute("data-name", item.text);
-        select.add(option);
-        select.classList.add("fw-bold");
-      });
-
-      if (data.length === 1) {
-        // select.selectedIndex = 0;
-      }
-    }
-  } catch (err) {
-    const msg =
-      ROLENAME === "Administrator"
-        ? err.message
-        : "Please contact our IT team at support@onlineorder.au";
-    isError(msg);
-  }
+  await bindListData({
+    elementId: "blindtype",
+    field: "blindtype",
+    params: { designid },
+    withDefaultOption: true,
+    lengthDefaultOption: 0,
+  });
 };
 
 const bindTubes = async (designid, blindtype) => {
-  const select = document.getElementById("tubetype");
-  select.innerHTML = "";
-
   if (!designid || !blindtype) return;
 
-  try {
-    const response = await fetch(`${URIMETHOD}/BindListData`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-      },
-      body: JSON.stringify({
-        data: {
-          field: "tubetype",
-          designid,
-          blindtype,
-        },
-      }),
-    });
-
-    if (!response.ok) {
-      const text = await response.text();
-      const msg = `${response.status}\n${text}`;
-      throw new Error(msg);
-    }
-
-    // parsing hasil response JSON
-    const result = await response.json();
-    const data = result.d;
-
-    // validasi apakah ada data
-    if (!data) {
-      throw new Error("No data returned from server : bindTubes");
-    }
-
-    // render ke elemen halaman
-    if (Array.isArray(data)) {
-      select.innerHTML = ""; //reset
-
-      if (data.length > 1) {
-        const defaultOption = document.createElement("option");
-        defaultOption.text = "";
-        defaultOption.value = "";
-        select.add(defaultOption);
-      }
-
-      data.forEach(function (item) {
-        const option = document.createElement("option");
-        option.value = item.value;
-        option.text = item.text.toUpperCase();
-        option.setAttribute("data-name", item.text);
-        select.add(option);
-        select.classList.add("fw-bold");
-      });
-
-      if (data.length === 1) {
-        select.selectedIndex = 0;
-        const tubetype = select.options[select.selectedIndex].value;
-        await handlerElementVisibility(blindtype, tubetype);
-        await bindControls(designid, blindtype, tubetype);
-      }
-    }
-  } catch (err) {
-    const msg =
-      ROLENAME === "Administrator"
-        ? err.message
-        : "Please contact our IT team at support@onlineorder.au";
-    isError(msg);
-  }
+  await bindListData({
+    elementId: "tubetype",
+    field: "tubetype",
+    params: { designid, blindtype },
+    withDefaultOption: true,
+    lengthDefaultOption: 1,
+    onSingle: async (item, select) => {
+      const blinds = getById("blindtype");
+      const blindname = blinds.selectedOptions[0].dataset.name;
+      const tubetype = item.value;
+      await handlerElementVisibility(blindname, tubetype);
+      await bindControls(designid, blindtype, tubetype);
+    },
+  });
 };
 
 const bindControls = async (designid, blindtype, tubetype) => {
-  const select = document.getElementById("controltype");
-  select.innerHTML = "";
-
   if (!designid || !blindtype || !tubetype) return;
 
-  try {
-    const response = await fetch(`${URIMETHOD}/BindListData`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json; charset=utf-8",
-      },
-      body: JSON.stringify({
-        data: {
-          field: "controltype",
-          designid,
-          blindtype,
-          tubetype,
-        },
-      }),
-    });
+  await bindListData({
+    elementId: "controltype",
+    field: "controltype",
+    params: { designid, blindtype, tubetype },
+    withDefaultOption: true,
+    lengthDefaultOption: 1,
+    onSingle: async (item, select) => {
+      const blinds = getById("blindtype");
+      const blindname = blinds.selectedOptions[0].dataset.name;
+      const controltype = item.value;
+      const controlname = item.dataset.name;
+      await handlerElementVisibility(blindname, tubetype, controltype);
+      await bindColours(designid, blindtype, tubetype, controltype);
+    },
+  });
+};
 
-    if (!response.ok) {
-      const text = await response.text();
-      const msg = `${response.status}\n${text}`;
-      throw new Error(msg);
-    }
+const bindColours = async (designid, blindtype, tubetype, controltype) => {
+  if (!designid || !blindtype || !tubetype || !controltype) return;
 
-    // parsing hasil response JSON
-    const result = await response.json();
-    const data = result.d;
-
-    // validasi apakah ada data
-    if (!data) {
-      throw new Error("No data returned from server : bindTubes");
-    }
-
-    // render ke elemen halaman
-    if (Array.isArray(data)) {
-      select.innerHTML = ""; //reset
-
-      if (data.length > 1) {
-        const defaultOption = document.createElement("option");
-        defaultOption.text = "";
-        defaultOption.value = "";
-        select.add(defaultOption);
+  await bindListData({
+    elementId: "colourtype",
+    field: "colourtype",
+    params: { designid, blindtype, tubetype, controltype },
+    withDefaultOption: true,
+    lengthDefaultOption: 1,
+    onSingle: async (item, select) => {
+      const blinds = getById("blindtype");
+      const blindname = blinds.selectedOptions[0].dataset.name;
+      const colourtype = item.value;
+      const colourname = item.dataset.name;
+      const controltype = getById("controltype").value;
+      const width = getById("width").value;
+      const frametype = getById("frametype").value;
+      const isSecurityDoor = blindname === "Security Door";
+      const isControlNA = controlname === "N/A";
+      await handlerElementVisibility(
+        blindname,
+        tubetype,
+        controltype,
+        colourname,
+      );
+      await Promise.all([
+        bindSliding(),
+        bindStacking(),
+        bindTrackless(),
+        bindFrameType(blindname, tubetype, controltype, width),
+        bindMesh(blindname, controltype, frametype),
+        bindHandleSide(blindname, controltype, colourname, frametype),
+        bindLock(blindname, controltype, frametype),
+        bindMidrail(blindname, tubetype, controltype, frametype),
+        bindBugseal(blindname, controltype, frametype),
+        bindCloser(blindname, controltype, frametype),
+        bindHalf(blindname, controltype, frametype),
+        bindInstall(blindname, controltype, frametype),
+        bindFixing(blindname, controltype, frametype),
+        bindFitted(blindname, controltype, frametype),
+        bindRemoval(blindname, controltype, frametype),
+        bindPetDoorType(blindname, controltype, frametype),
+        bindHalf(blindname, controltype, frametype),
+        bindInterlock(blindname, controltype, frametype),
+        bindExtras(blindname, tubetype, controltype),
+      ]);
+      if (isSecurityDoor || isControlNA) {
+        await Promise.all([bindFrameColour(blindname, tubetype, controltype)]);
       }
-
-      data.forEach(function (item) {
-        const option = document.createElement("option");
-        option.value = item.value;
-        option.text = item.text.toUpperCase();
-        option.setAttribute("data-name", item.text);
-        select.add(option);
-        select.classList.add("fw-bold");
-      });
-
-      if (data.length === 1) {
-        select.selectedIndex = 0;
-        const blindname = await getItemData(
-          `SELECT Name FROM Blinds WHERE Id = '${blindtype}'`,
-        );
-        const controltype = select.options[select.selectedIndex].value;
-        const controlname = select.options[select.selectedIndex].dataset.name;
-        const width = document.getElementById("width").value;
-        const frametype = document.getElementById("frametype").value;
-        await handlerElementVisibility(blindtype, tubetype, controltype);
-        await Promise.all([
-          bindSliding(),
-          bindStacking(),
-          bindTrackless(),
-          bindFrameType(blindname, tubetype, controlname, width),
-          bindMesh(blindname, controlname, frametype),
-          bindHandleSide(blindname, controlname, frametype),
-          bindLock(blindname, controlname, frametype),
-          bindMidrail(blindname, tubetype, controlname, frametype),
-          bindBugseal(blindname, controlname, frametype),
-          bindCloser(blindname, controlname, frametype),
-          bindHalf(blindname, controlname, frametype),
-          bindInstall(blindname, controlname, frametype),
-          bindFixing(blindname, controlname, frametype),
-          bindFitted(blindname, controlname, frametype),
-          bindRemoval(blindname, controlname, frametype),
-          bindPetDoorType(blindname, controlname, frametype),
-          bindHalf(blindname, controlname, frametype),
-          bindInterlock(blindname, controlname, frametype),
-          bindExtras(blindname, tubetype, controlname),
-        ]);
-        if (
-          ["Security Door"].includes(blindname) ||
-          ["N/A"].includes(controlname)
-        ) {
-          await Promise.all([
-            bindFrameColour(blindname, tubetype, controlname),
-          ]);
-        }
-      }
-    }
-  } catch (err) {
-    const msg =
-      ROLENAME === "Administrator"
-        ? err.message
-        : "Please contact our IT team at support@onlineorder.au";
-    isError(msg);
-  }
+      await Promise.all([handlerSetDefaultValues()]);
+    },
+  });
 };
 
 const bindSliding = () => {
@@ -728,13 +652,15 @@ const bindMesh = (blindname, controlname, frametype) => {
   generateOption("meshtype", data);
 };
 
-const bindHandleSide = (blindname, controlname, frametype) => {
+const bindHandleSide = (blindname, controlname, colourname, frametype) => {
   document.getElementById("handleheight").innerHTML = "";
   if (!blindname) return;
-  let data = [];
+  let list = ["Left", "Right"];
 
-  data.push("Left", "Right");
-  generateOption("handleside", data);
+  if (colourname.includes("Inactive")) {
+    list.push("None");
+  }
+  generateOption("handleside", list);
 };
 
 const bindHandleHeight = (blindname, tubetype, controlname, frametype) => {
@@ -1219,6 +1145,116 @@ const bindExtras = (blindname, tubetype, controlname) => {
   });
 };
 
+const bindSelect = ({
+  data,
+  elementId,
+  withDefaultOption = true,
+  lengthDefaultOption = 0,
+  onSingle = null,
+  afterRender = null,
+}) => {
+  const select = document.getElementById(elementId);
+  select.innerHTML = "";
+
+  try {
+    // default option
+    if (withDefaultOption && data.length > lengthDefaultOption) {
+      const opt = document.createElement("option");
+      opt.value = "";
+      opt.text = "";
+      select.add(opt);
+    }
+
+    // render options
+    data.forEach((item) => {
+      const option = document.createElement("option");
+      option.value = item.value;
+      option.text = item.text.toUpperCase();
+      option.setAttribute("data-name", item.text);
+      select.add(option);
+    });
+
+    select.classList.add("fw-bold");
+
+    // callback setelah render
+    if (afterRender) {
+      afterRender(data, select);
+    }
+
+    // kalau cuma 1 data
+    if (data.length === 1 && onSingle) {
+      select.selectedIndex = 0;
+      onSingle(data[0], select);
+    }
+  } catch (err) {
+    const msg = `bindSelect: ${err.message}`;
+    catchMessages(msg);
+  }
+};
+
+const bindListData = async ({
+  elementId,
+  field,
+  params = {},
+  withDefaultOption = true,
+  lengthDefaultOption = 0,
+  onSingle = null,
+  afterRender = null,
+}) => {
+  try {
+    const response = await fetch(`${URIMETHOD}/BindListData`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+      },
+      body: JSON.stringify({
+        data: {
+          field,
+          ...params,
+        },
+      }),
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      throw new Error(`${response.status}\n${text}`);
+    }
+
+    const result = await response.json();
+    const data = result.d.list;
+
+    if (!Array.isArray(data)) {
+      throw new Error(`No data returned from server : ${field}`);
+    }
+
+    bindSelect({
+      data,
+      elementId,
+      withDefaultOption,
+      lengthDefaultOption,
+      onSingle,
+      afterRender,
+    });
+  } catch (err) {
+    const msg = `bindListData: ${err.message}`;
+    catchMessages(msg);
+  }
+};
+
+const bindSelectPayload = (data, el, def = true, leng = 0) => {
+  try {
+    bindSelect({
+      data: data,
+      elementId: el,
+      withDefaultOption: def,
+      lengthDefaultOption: leng,
+    });
+  } catch (error) {
+    const msg = `bindSelectPayload: ${error.message}`;
+    catchMessages(msg);
+  }
+};
+
 const bindItemOrders = async (itemid) => {
   try {
     if (!itemid) return;
@@ -1250,9 +1286,16 @@ const bindItemOrders = async (itemid) => {
       await bindBlinds(item.DesignId);
       await bindTubes(item.DesignId, item.BlindId);
       await bindControls(item.DesignId, item.BlindId, item.TubeType);
+      await bindColours(
+        item.DesignId,
+        item.BlindId,
+        item.TubeType,
+        item.ControlType,
+      );
       await handlerElementVisibility(
         item.BlindId,
         item.TubeType,
+        item.ControlType,
         item.KitId,
         item,
       );
@@ -1269,7 +1312,12 @@ const bindItemOrders = async (itemid) => {
         bindFrameColour(item.BlindName, item.TubeType, item.ControlType),
         bindCoatingType(item.TubeType),
         bindMesh(item.BlindName, item.ControlType, item.FrameType),
-        bindHandleSide(item.BlindName, item.ControlType, item.FrameType),
+        bindHandleSide(
+          item.BlindName,
+          item.ControlType,
+          item.ColourType,
+          item.FrameType,
+        ),
         bindHandleHeight(
           item.BlindName,
           item.TubeType,
@@ -1318,136 +1366,58 @@ const handlerSetDefaultValues = () => {
 };
 
 const handlerElementVisibility = async (
-  blindtype,
+  blindname,
   tubetype,
   controltype,
+  colourname,
   item,
 ) => {
   try {
-    const lblItemId = document.getElementById("lblItemId");
-    const divTubeType = document.getElementById("divTubeType");
-    const divControlType = document.getElementById("divControlType");
-    const divFormDetail = document.getElementById("divFormDetail");
-    const divMounting = document.getElementById("divMounting");
-    const divWidthMid = document.getElementById("divWidthMid");
-    const divWidthBot = document.getElementById("divWidthBot");
-    const divSliding = document.getElementById("divSliding");
-    const divStacking = document.getElementById("divStacking");
-    const divTrackless = document.getElementById("divTrackless");
-    const lblFrame = document.getElementById("lblFrame");
-    const divFrameType = document.getElementById("divFrameType");
-    const divFrameColour = document.getElementById("divFrameColour");
-    const divCoating = document.getElementById("divCoating");
-    const divMesh = document.getElementById("divMesh");
-    const divHandle = document.getElementById("divHandle");
-    const divHandleHeight = document.getElementById("divHandleHeight");
-    const divHandleHeightMM = document.getElementById("divHandleHeightMM");
-    const divHandleNotes = document.getElementById("divHandleNotes");
-    const lblHandleNotes = document.getElementById("lblHandleNotes");
-    const divInswing = document.getElementById("divInswing");
-    const divLockColour = document.getElementById("divLockColour");
-    const divKeyed = document.getElementById("divKeyed");
-    const divMidrail = document.getElementById("divMidrail");
-    const divMidrailLength = document.getElementById("divMidrailLength");
-    const divBugseal = document.getElementById("divBugseal");
-    const divCloser = document.getElementById("divCloser");
-    const lblCloser = document.getElementById("lblCloser");
-    const divInstall = document.getElementById("divInstall");
-    const divFixing = document.getElementById("divFixing");
-    const divFitted = document.getElementById("divFitted");
-    const divRemove = document.getElementById("divRemove");
-    const divPetDor = document.getElementById("divPetDor");
-    const divPetDorPositionW = document.getElementById("divPetDorPositionW");
-    const divHalf = document.getElementById("divHalf");
-    const divInterlock = document.getElementById("divInterlock");
-    const lblInterlock = document.getElementById("lblInterlock");
-    const divExtras = document.getElementById("divExtras");
-    const divMarkUp = document.getElementById("divMarkUp");
-    const btnSubmit = document.querySelector("#btnSubmit");
-    // return;
-    lblItemId.classList.add("d-none");
-    divTubeType.classList.add("d-none");
-    divControlType.classList.add("d-none");
-    divFormDetail.classList.add("d-none");
-    divMounting.classList.add("d-none");
-    divWidthMid.classList.add("d-none");
-    divWidthBot.classList.add("d-none");
-    divSliding.classList.add("d-none");
-    divStacking.classList.add("d-none");
-    divTrackless.classList.add("d-none");
-    lblFrame.innerHTML = "Grille";
-    divFrameType.classList.add("d-none");
-    divFrameColour.classList.add("d-none");
-    divCoating.classList.add("d-none");
-    divMesh.classList.add("d-none");
-    divHandle.classList.add("d-none");
-    divHandleHeight.classList.add("d-none");
-    divHandleHeightMM.classList.add("d-none");
-    divHandleNotes.classList.add("d-none");
-    lblHandleNotes.innerHTML = "";
-    divInswing.classList.add("d-none");
-    divLockColour.classList.add("d-none");
-    divKeyed.classList.add("d-none");
-    divMidrail.classList.add("d-none");
-    divMidrailLength.classList.add("d-none");
-    divBugseal.classList.add("d-none");
-    divCloser.classList.add("d-none");
-    lblCloser.innerHTML = "Closer";
-    divInstall.classList.add("d-none");
-    divFixing.classList.add("d-none");
-    divFitted.classList.add("d-none");
-    divRemove.classList.add("d-none");
-    divPetDor.classList.add("d-none");
-    divPetDorPositionW.classList.add("d-none");
-    divHalf.classList.add("d-none");
-    divInterlock.classList.add("d-none");
-    lblInterlock.innerHTML = "interlocks and options";
-    divExtras.classList.add("d-none");
-    divMarkUp.classList.add("d-none");
-    btnSubmit.classList.add("d-none");
+    Object.values(elForm).forEach((el) => toggleShow(el, false));
+    elForm.lblInterlock.innerHTML = "interlocks and options";
+    const isControlNA = controltype == "N/A";
+    const isHinged = controltype == "Hinged Door";
 
-    if (!blindtype) return;
-    divTubeType.classList.remove("d-none");
-    const blindname = await getItemData(
-      `SELECT Name FROM Blinds WHERE Id='${blindtype}'`,
-    );
+    if (!blindname) return;
+    toggleShow(elForm.divTubeType, true);
 
     if (!tubetype) return;
-    divControlType.classList.remove("d-none");
+    toggleShow(elForm.divControlType, true);
 
     if (!controltype) return;
-    divFormDetail.classList.remove("d-none");
-    const controlname = await getItemData(
-      `SELECT ControlType FROM HardwareKits WHERE Id='${controltype}'`,
-    );
+    toggleShow(elForm.divColourType, true);
 
-    if (controlname == "N/A") {
-      divControlType.classList.add("d-none");
+    if (!colourname) return;
+    toggleShow(elForm.divFormDetail, true);
+
+    if (isControlNA) {
+      toggleShow(elForm.divControlType, false);
     }
 
     if (["Flydoor", "Heavy Duty Diamond", "Ultra Barrier"].includes(tubetype)) {
-      divFrameType.classList.remove("d-none");
-      divFrameColour.classList.remove("d-none");
-      divMesh.classList.remove("d-none");
-      divKeyed.classList.remove("d-none");
+      toggleShow(elForm.divFrameType, true);
+      toggleShow(elForm.divFrameColour, true);
+      toggleShow(elForm.divMesh, true);
+      toggleShow(elForm.divKeyed, true);
       if (["Heavy Duty Diamond", "Ultra Barrier"].includes(tubetype)) {
-        divHandle.classList.remove("d-none");
-        divMidrail.classList.remove("d-none");
+        toggleShow(elForm.divHandle, true);
+        toggleShow(elForm.divMidrail, true);
       }
-      divPetDor.classList.remove("d-none");
-      divBugseal.classList.remove("d-none");
+      toggleShow(elForm.divPetDor, true);
+      toggleShow(elForm.divBugseal, true);
       // divHalf.classList.remove("d-none");
       // divInstall.classList.remove("d-none");
-      divExtras.classList.remove("d-none");
+      toggleShow(elForm.divExtras, true);
 
-      if (["Hinged Door"].includes(controlname)) {
+      if (isHinged) {
         // divInterlock.classList.remove("d-none");
-        divWidthMid.classList.remove("d-none");
-        divWidthBot.classList.remove("d-none");
-        lblInterlock.innerHTML = "Adaptors and options";
-        divInswing.classList.remove("d-none");
-        divLockColour.classList.remove("d-none");
-        divCloser.classList.remove("d-none");
+        toggleShow(elForm.divWidthMid, true);
+        toggleShow(elForm.divWidthBot, true);
+        toggleShow(elForm.lblInterlock, true);
+        elForm.lblInterlock = "Adaptors and options";
+        toggleShow(elForm.divInswing, true);
+        toggleShow(elForm.divLockColour, true);
+        toggleShow(elForm.divCloser, true);
         // divFixing.classList.remove("d-none");
         // divFitted.classList.remove("d-none");
         // divRemove.classList.remove("d-none");
@@ -1455,99 +1425,105 @@ const handlerElementVisibility = async (
     }
 
     if (["Ultra Guard", "Ultra Wedge", "SSS"].includes(tubetype)) {
-      lblFrame.innerHTML = "Frame Colour";
-      divFrameColour.classList.remove("d-none");
-      divHandle.classList.remove("d-none");
-      divKeyed.classList.remove("d-none");
-      divMidrail.classList.remove("d-none");
-      divBugseal.classList.remove("d-none");
-      lblInterlock.innerHTML = "Interlocks";
-      divExtras.classList.remove("d-none");
+      toggleShow(elForm.lblFrame, true);
+      elForm.lblFrame.innerHTML = "Frame Colour";
+      toggleShow(elForm.divFrameColour, true);
+      toggleShow(elForm.divHandle, true);
+      toggleShow(elForm.divKeyed, true);
+      toggleShow(elForm.divMidrail, true);
+      toggleShow(elForm.divBugseal, true);
+      toggleShow(elForm.lblInterlock, true);
+      elForm.lblInterlock.innerHTML = "Interlocks";
+      toggleShow(elForm.divExtras, true);
 
-      if (["Hinged Door"].includes(controlname)) {
+      if (isHinged) {
         // divInterlock.classList.remove("d-none");
-        divWidthMid.classList.remove("d-none");
-        divWidthBot.classList.remove("d-none");
-        lblInterlock.innerHTML = "Adaptors";
-        divCloser.classList.remove("d-none");
-        lblCloser.innerHTML = "Door Closure";
+        toggleShow(elForm.divWidthMid, true);
+        toggleShow(elForm.divWidthBot, true);
+        toggleShow(elForm.lblInterlock, true);
+        elForm.lblInterlock.innerHTML = "Adaptors";
+        toggleShow(elForm.divCloser, true);
+        toggleShow(elForm.lblCloser, true);
+        elForm.lblCloser.innerHTML = "Door Closure";
       }
     }
 
     if (["Retractable Pleated"].includes(tubetype)) {
-      divSliding.classList.remove("d-none");
-      divStacking.classList.remove("d-none");
-      divTrackless.classList.remove("d-none");
-      lblFrame.innerHTML = "Frame Colour";
-      divFrameColour.classList.remove("d-none");
+      toggleShow(elForm.divSliding, true);
+      toggleShow(elForm.divStacking, true);
+      toggleShow(elForm.divTrackless, true);
+      toggleShow(elForm.lblFrame, true);
+      elForm.lblFrame.innerHTML = "Frame Colour";
+      toggleShow(elForm.divFrameColour, true);
       // divExtras.classList.remove("d-none");
     }
 
     if (item) {
       if (["Ultra Barrier Screen Door"].includes(item.FrameType)) {
-        divMesh.classList.add("d-none");
+        toggleShow(elForm.divMesh, false);
       }
 
       if (["Powder Coating"].includes(item.FrameColour)) {
-        divCoating.classList.remove("d-none");
+        toggleShow(elForm.divCoating, true);
       }
 
       if (["Heavy Duty Diamond", "Ultra Barrier"].includes(item.TubeType)) {
-        divMidrail.classList.remove("d-none");
+        toggleShow(elForm.divMidrail, true);
       }
 
       if (!["Sidelight", ""].includes(item.Brace)) {
-        divHandleHeight.classList.remove("d-none");
+        toggleShow(elForm.divHandleHeight, true);
       }
 
       if (["Hinged Door"].includes(item.ControlType)) {
         if (["Keyed Lock"].includes(item.SlatSize)) {
-          lblHandleNotes.innerHTML =
+          elForm.lblHandleNotes.innerHTML =
             "Measurement to the centre of the tongue from bottom of door";
         }
         if (!["Non-Keyed Latch", ""].includes(item.SlatSize)) {
-          divHandleHeightMM.classList.remove("d-none");
+          toggleShow(elForm.divHandleHeightMM, true);
         }
       }
 
       if (["Sliding Door"].includes(item.ControlType)) {
         if (["Keyed Lock"].includes(item.SlatSize)) {
-          lblHandleNotes.innerHTML =
+          elForm.lblHandleNotes.innerHTML =
             "Measurement to the centre of the lock from bottom of the door";
         }
 
         if (!["Non-Keyed Latch", ""].includes(item.SlatSize)) {
-          divHandleHeightMM.classList.remove("d-none");
+          toggleShow(elForm.divHandleHeightMM, true);
         }
       }
 
       if (["Keyed Lock"].includes(item.SlatSize)) {
-        divHandleNotes.classList.remove("d-none");
+        toggleShow(elForm.divHandleNotes, true);
       }
 
       if (["Specify"].includes(item.TrackColour)) {
-        divPetDorPositionW.classList.remove("d-none");
+        toggleShow(elForm.divPetDorPositionW, true);
       }
 
       if (["Specify"].includes(item.MidrailCritical)) {
-        divMidrailLength.classList.remove("d-none");
+        toggleShow(elForm.divMidrailLength, true);
       }
     }
 
-    if (MARKUPACCESS === "True") divMarkUp.classList.remove("d-none");
+    if (MARKUPACCESS === "True") {
+      toggleShow(elForm.divMarkUp, true);
+    }
 
     if (["AddItem", "EditItem", "CopyItem"].includes(ITEMACTION)) {
-      btnSubmit.classList.remove("d-none");
+      toggleShow(elForm.btnSubmit, true);
     } else if (ITEMACTION === "ViewItem") {
-      btnSubmit.classList.remove("d-none");
-      if (ROLENAME !== "Administrator") btnSubmit.classList.add("d-none");
+      toggleShow(elForm.btnSubmit, true);
+
+      if (ROLENAME !== "Administrator") {
+        toggleShow(elForm.btnSubmit, false);
+      }
     }
   } catch (error) {
-    const msg =
-      ROLENAME === "Administrator"
-        ? error.message
-        : "Please contact our IT team at support@onlineorder.au";
-    isError(msg);
+    catchMessages(`handlerElementVisibility : ${error.message}`);
   }
 };
 
@@ -1560,6 +1536,7 @@ const handlerSubmit = async (button) => {
       "blindtype",
       "tubetype",
       "controltype",
+      "colourtype",
       "qty",
       "room",
       "mounting",
@@ -1741,7 +1718,8 @@ const handlerSetElementValues = (itemData) => {
   const mapping = {
     blindtype: "BlindId",
     tubetype: "TubeType",
-    controltype: "KitId",
+    controltype: "ControlType",
+    colourtype: "KitId",
     qty: "Qty",
     room: "Location",
     mounting: "Mounting",
@@ -1953,25 +1931,18 @@ const getItemData = async (query) => {
   }
 };
 
-const generateOption = (elementId, list = []) => {
+const generateOption = (elementId, list = [], lengthDefaultOption = 0) => {
   const sel = document.getElementById(elementId);
   if (!sel) return;
   sel.innerHTML = ""; // reset
 
-  let validateLength = 1;
-  switch (elementId) {
-    case "trackless":
-    case "frametype":
-    case "handleheight":
-      validateLength = 0;
-      break;
+  // Short A-Z
+  if (!["trim"].includes(elementId)) {
+    list.sort();
   }
 
-  // Short A-Z
-  list.sort();
-
   // default option kalau lebih dari 1 data
-  if (list.length > validateLength) {
+  if (list.length > lengthDefaultOption) {
     const defaultOption = new Option("", "");
     sel.add(defaultOption);
   }
@@ -1980,6 +1951,21 @@ const generateOption = (elementId, list = []) => {
     const option = new Option(item.toUpperCase(), item);
     option.setAttribute("data-name", item);
     sel.add(option);
+  });
+};
+
+const toggleShow = (el, show) => {
+  if (!el) return;
+  el.classList.toggle("d-none", !show);
+};
+
+const toggleShowList = (keys, show) => {
+  keys.forEach((key) => {
+    if (liEl[key]) {
+      Array.from(liEl[key]).forEach((li) =>
+        li.classList.toggle("d-none", !show),
+      );
+    }
   });
 };
 

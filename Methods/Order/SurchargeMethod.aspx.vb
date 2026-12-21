@@ -194,7 +194,7 @@ Partial Class Methods_Order_SurchargeMethod
             End If
 
             If BlindName = "Minimum Surcharge" Then 
-                If InStr(KitName, "Roller") > 0 AND Delivery = "Pick Up" Then
+                If InStr(KitName, "Roller") > 0 AND NOT Delivery = "Delivery" Then
                     Return New ErrorResponse With {.error = New ErrorDetail With {.message = "please check delivery/pick up !", .field = "#modalAddService #id"}}
                 End If
 
