@@ -703,7 +703,7 @@ const bindMotorStyle = (controltype) => {
   }
 
   if (controltype == "Alpha RTS") {
-    list.push("WSER 40 Universal");
+    // list.push("WSER 40 Universal"); //delete on 2027
   }
 
   if (controltype == "Alpha WF") {
@@ -726,7 +726,7 @@ const bindMotorRemote = (controltype) => {
       "1 Situo (1 ch)",
       "2 Situo (2 ch)",
       "4 Situo (5ch)",
-      "Telis (16 ch)",
+      // "Telis (16 ch)", // delete on 2027
     );
 
     if (controltype == "Somfy RTS") {
@@ -735,7 +735,7 @@ const bindMotorRemote = (controltype) => {
     list.push(
       "Ysia ZB (1 ch)",
       "Ysia ZB (5 ch)",
-      "Connexoon",
+      // "Connexoon", // delete on 2027
       "Tahoma Wifi Box",
       "E-Adaptor Tahoma",
     );

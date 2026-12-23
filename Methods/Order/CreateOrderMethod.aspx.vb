@@ -749,83 +749,71 @@ Partial Class Methods_Order_CreateOrderMethod
 
     Private Shared Function ValidateSave(ByVal number As String, ByVal ordername As String, ByVal data As ParamSave) As Object
         Try
-            If String.IsNullOrEmpty(number) Then
-                Return New With { .warning = true, .message = "order number is required !", .field = "ordernumber"}
+            If String.IsNullOrWhiteSpace(number) Then
+                Return New With {.warning = True, .message = "order number is required !", .field = "ordernumber"}
             End If
 
-            If Not String.IsNullOrEmpty(number)Then
-                If InStr(number, "\") > 0 Or  InStr(number, "/") > 0 Or  InStr(number, "|") > 0 Or  InStr(number, ",") > 0 Or  InStr(number, "&") > 0 Or  InStr(number, "#") > 0 Or  InStr(number, "'") > 0 Or  InStr(number, ".") > 0 Or  InStr(number, "`") > 0 Then
-                    Return New With { .warning = true, .message = "order number do not use special character !", .field = "ordernumber"}
-                End If
+            Dim OrderNumber As String = number.Trim()
 
-                If number.Length > 20 Then
-                    Return New With { .warning = true, .message = "order number max length is 20 !", .field = "ordernumber"}
-                End If
+            If InStr(OrderNumber, "\") > 0 Or InStr(OrderNumber, "/") > 0 Or InStr(OrderNumber, "|") > 0 Or InStr(OrderNumber, ",") > 0 Or InStr(OrderNumber, "&") > 0 Or InStr(OrderNumber, "#") > 0 Or InStr(OrderNumber, "'") > 0 Or InStr(OrderNumber, ".") > 0 Or InStr(OrderNumber, "`") > 0 Then
+                Return New With {.warning = True, .message = "order number do not use special character !", .field = "ordernumber"}
+            End If
 
-                If data.action = "add" Then
-                    '#cek by product type on customer same
-                    Dim OrderNumber As String = number.Trim()
-                    Dim FindOrderNumberByCust As String = publicCfg.GetItemData(String.Format("SELECT LTRIM(RTRIM(OrderNumber)) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND CustomerId = '{1}' AND OrderType='{2}' AND Active = '1'", OrderNumber, data.customer, data.ordertype))
-                    Dim CustomerId As String = publicCfg.GetItemData(String.Format("SELECT CustomerId FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND OrderType='{2}' AND Active = '1'", OrderNumber, data.customer, data.ordertype))
-                    If String.Equals(OrderNumber.Trim(), FindOrderNumberByCust, StringComparison.OrdinalIgnoreCase) Then
-                        If data.customer <> CustomerId AND data.createtype = "Upload CSV" Then
-                            Return New With { .warning = true, .message = "The order number in the CSV is already in use or available. The customer does not match.", .field = "ordernumber"}
+            If OrderNumber.Length > 20 Then
+                Return New With {.warning = True, .message = "order number max length is 20 !", .field = "ordernumber"}
+            End If
+
+            If data.action = "add" Then
+                '# 1. Cek jumlah order number aktif (semua customer)
+                Dim CountAllCust As Integer = publicCfg.GetItemData(String.Format("SELECT COUNT(*) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND Active = '1'", OrderNumber))
+
+                '# 2. Cek order number pada customer & order type yang sama
+                Dim CountSameCustType As Integer = publicCfg.GetItemData(String.Format("SELECT COUNT(*) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND CustomerId = '{1}' AND OrderType = '{2}' AND Active = '1'", OrderNumber, data.customer, data.ordertype))
+
+                '# 3. Ambil CustomerId dari order number yang sama (untuk cek mismatch di Upload CSV)
+                Dim ExistingCustomerId As String = publicCfg.GetItemData(String.Format("SELECT TOP 1 CustomerId FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND Active = '1'", OrderNumber))
+
+                If CountAllCust > 0 Then
+                    If data.createtype = "Upload CSV" Then
+                        If Not String.Equals(data.customer, ExistingCustomerId, StringComparison.OrdinalIgnoreCase) Then
+                            Return New With {.warning = True, .message = "The order number in the CSV is already in use or available. The customer does not match.", .field = "ordernumber"}
                         End If
-
-                        If data.createtype = "Create New" Then
-                            Return New With { .warning = true, .message = "order number already exist !", .field = "ordernumber"}
+                        If CountSameCustType > 0 Then
+                            Return New With {.warning = True, .message = "order number already exist !", .field = "ordernumber"}
                         End If
                     End If
 
-                     '# check by all customer
-                    Dim FindOrderNumberAllCust As String = publicCfg.GetItemData(String.Format("SELECT LTRIM(RTRIM(OrderNumber)) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND CustomerId <> '{1}' AND Active = 1", OrderNumber, data.customer))
-                    If String.Equals(OrderNumber.Trim(), FindOrderNumberAllCust, StringComparison.OrdinalIgnoreCase) Then
-                        
-                        If data.customer <> CustomerId AND data.createtype = "Upload CSV" Then
-                            Return New With { .warning = true, .message = "The order number in the CSV is already in use or available. The customer does not match.", .field = "ordernumber"}
-                        End If
-
-                        If data.createtype = "Create New" Then
-                            Return New With { .warning = true, .message = "order number already exist !", .field = "ordernumber"}
-                        End If
-
+                    If data.createtype = "Create New" Then
+                        Return New With {.warning = True, .message = "order number already exist !", .field = "ordernumber"}
                     End If
                 End If
-
-                If data.action = "edit" Then
-                    Dim OrderNumber As String = number.Trim()
-                    ' Dim FindOrderNumberAllCust As String = publicCfg.GetItemData(String.Format("SELECT LTRIM(RTRIM(OrderNumber)) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND CustomerId <> '{1}' AND Active = 1", OrderNumber, data.customer))
-                    Dim FindOrderNumberAllCust As String = publicCfg.GetItemData(String.Format("SELECT LTRIM(RTRIM(OrderNumber)) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND Active = 1", OrderNumber, data.customer))
-                    Dim OtherCustomerId As String = publicCfg.GetItemData(String.Format("SELECT CustomerId FROM view_order_headers WHERE OrderNumber = '{0}'", FindOrderNumberAllCust))
-                    Dim CountOrderNunber As Integer = publicCfg.GetItemData(String.Format("SELECT COUNT(*) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND Active = 1", OrderNumber))
-
-                    ' Dim OrderNumberSame As boolean = String.Equals(OrderNumber.Trim(), FindOrderNumberAllCust, StringComparison.OrdinalIgnoreCase)
-                    Dim CustomerOldSame As boolean = String.Equals(data.customerold, OtherCustomerId, StringComparison.OrdinalIgnoreCase)
-
-
-                    If CustomerOldSame = False And CountOrderNunber > 0 Then
-                        Return New With { .warning = true, .message = "order number already exist !", .field = "ordernumber"}
-                    Else if CustomerOldSame = True And CountOrderNunber > 1 Then
-                        Return New With { .warning = true, .message = "order number already exist !", .field = "ordernumber"}
-                    End If
-
-                    ' Throw New Exception("Debug :" & CountOrderNunber)
-                End If
-
             End If
 
-            If String.IsNullOrEmpty(ordername) Then
-                Return New With { .warning = true, .message = "order name is required !", .field = "ordername"}
-            End If
-            If Not String.IsNullOrEmpty(ordername) Then
-                If InStr(ordername, "\") > 0 Or  InStr(ordername, "/") > 0 Or  InStr(ordername, "|") > 0 Or  InStr(ordername, ",") > 0 Or  InStr(ordername, "&") > 0 Or  InStr(ordername, "#") > 0 Or  InStr(ordername, "'") > 0 Or  InStr(ordername, ".") > 0 Or  InStr(ordername, "`") > 0 Then
-                    Return New With { .warning = true, .message = "order number do not use special character !", .field = "ordername"}
+            If data.action = "edit" Then
+                Dim FindOrderNumberAllCust As String = publicCfg.GetItemData(String.Format("SELECT LTRIM(RTRIM(OrderNumber)) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND Active = '1'", OrderNumber))
+                Dim OtherCustomerId As String = publicCfg.GetItemData(String.Format("SELECT CustomerId FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND Active = '1'", FindOrderNumberAllCust))
+                Dim CountOrderNunber As Integer = publicCfg.GetItemData(String.Format("SELECT COUNT(*) FROM view_order_headers WHERE LTRIM(RTRIM(OrderNumber)) = '{0}' AND Active = '1'", OrderNumber))
+
+                Dim CustomerOldSame As Boolean = String.Equals(data.customerold, OtherCustomerId, StringComparison.OrdinalIgnoreCase)
+
+                If CustomerOldSame = False And CountOrderNunber > 0 Then
+                    Return New With {.warning = True, .message = "order number already exist !", .field = "ordernumber"}
+                ElseIf CustomerOldSame = True And CountOrderNunber > 1 Then
+                    Return New With {.warning = True, .message = "order number already exist !", .field = "ordernumber"}
                 End If
+            End If
+
+            If String.IsNullOrWhiteSpace(ordername) Then
+                Return New With {.warning = True, .message = "order name is required !", .field = "ordername"}
+            End If
+
+            If InStr(ordername, "\") > 0 Or InStr(ordername, "/") > 0 Or InStr(ordername, "|") > 0 Or InStr(ordername, ",") > 0 Or InStr(ordername, "&") > 0 Or InStr(ordername, "#") > 0 Or InStr(ordername, "'") > 0 Or InStr(ordername, ".") > 0 Or InStr(ordername, "`") > 0 Then
+                Return New With {.warning = True, .message = "order number do not use special character !", .field = "ordername"}
             End If
 
             Return New With {.error = False, .warning = False, .message = "", .field = ""}
         Catch ex As Exception
-            Return New With { .error = True, .warning = False, .message = String.Format("ValidateSave: {0}", ex.Message)}
+            Return New With {.error = True, .warning = False, .message = String.Format("ValidateSave: {0}", ex.Message)}
         End Try
     End Function
 
