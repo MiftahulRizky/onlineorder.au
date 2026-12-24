@@ -926,7 +926,11 @@ const bindExtras = (blindname, controltype, motorstyle) => {
 
   if (controltype.includes("Somfy")) {
     if (controltype === "Somfy WF" && !motorstyle.includes("ZB")) {
-      list.push("WF Li Solar Panel Kit", "Adaptor Mg V2 Li", "Cable Mg Rigid");
+      list.push(
+        "WF Li Solar Panel Kit",
+        // "Adaptor Mg V2 Li",
+        "Cable Mg Rigid",
+      );
     }
 
     if (blindname === "Cassette") {
@@ -935,17 +939,18 @@ const bindExtras = (blindname, controltype, motorstyle) => {
 
     if (motorstyle.includes("ZB")) {
       if (controltype === "Somfy WF") {
-        list.push("WF Li ZB Solar Panel Kit");
+        // list.push("WF Li ZB Solar Panel Kit");
       }
-      list.push(
-        "Cable ZB Ex 20cm USB-C",
-        "Adaptor Mg ZB USB-C Charger",
-        "Cable Mg Rg ZB USB-C Charger",
-      );
+
+      // list.push(
+      //   "Cable ZB Ex 20cm USB-C",
+      //   "Adaptor Mg ZB USB-C Charger",
+      //   "Cable Mg Rg ZB USB-C Charger",
+      // );
     }
   }
 
-  if (controltype.includes("WF")) {
+  if (controltype.includes("Alpha")) {
     list.push("Lead Ex 3M ALDC Charger");
   }
 
