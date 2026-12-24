@@ -916,6 +916,7 @@ const bindWandColour = (tubetype, wandlength) => {
       data.push(
         { value: "Clear", text: "Clear" },
         { value: "White", text: "White" },
+        { value: "Black", text: "Black" },
       );
     } else if (tubetype === "Javaline") {
       data.push(
